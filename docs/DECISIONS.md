@@ -4,6 +4,14 @@ Newest finalized decisions first within each section.
 
 ## Accepted decisions
 
+### D18 — Course-informed BM25 + metrics approach (2026-12-02)
+
+**Decision:** Use the **`rank-bm25`** library for the lexical BM25 baseline; implement **Precision@k / AP / MAP** ourselves from course (Lec09) formulas; do **not** add PyTerrier/Java for the MVP. Document BM25 `k1`/`b` using Lec05 / Assignment 2 intuition. See `docs/COURSE_CONTEXT.md`.
+
+**Rationale:** Demonstrates INFO 376 knowledge in the writeup and evaluation code while staying practical for the Dec 8 demo (no Terrier/Java teammate setup). Avoids confusing Assignment 1 raw-TF “Best Match” with BM25, and avoids Assignment 2’s circular auto-qrels.
+
+**Status:** Planning decision recorded; algorithms still unimplemented.
+
 ### D8 — Team responsibilities (2026-12-02)
 
 **Decision:** Ethan — ranking, evaluation, `search()` integration. Andrew — dataset/preprocessing. Momo — Streamlit. Issy — LaTeX report/presentation. Everyone — human judgments and testing.
@@ -106,5 +114,8 @@ Tune weights on **dev** only.
 
 - Free-text search in MVP — deferred (D15)
 - Coverage-threshold pseudo-labels as primary IR ground truth — rejected (D16)
+- PyTerrier/Terrier as PantrySearch runtime — deferred/rejected for MVP (D18); keep as course background only
+- Assignment 1 raw-TF “Best Match” as the project BM25 baseline — rejected (wrong method)
+- PageRank / MovieLens CF–MF in the Dec 8 MVP — deferred / out of scope
 - Extra frameworks / major restructuring — deferred
 - Pinning dependency versions — deferred until nearer submission if needed

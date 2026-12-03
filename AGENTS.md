@@ -79,7 +79,7 @@ Run Python modules from the repo root so `import common` resolves.
 - ChatGPT: project manager / advisor / second brain
 - Cursor: implementation and repository management
 
-Before significant tasks: read AGENTS + PROJECT_STATUS + DECISIONS; verify against code.  
+Before significant tasks: read AGENTS + PROJECT_STATUS + DECISIONS; for ranking/eval work also read `docs/COURSE_CONTEXT.md`; verify against code.  
 After significant tasks: update PROJECT_STATUS; record decisions; flag blockers/scope changes.
 
 ## Deadlines

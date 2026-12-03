@@ -1,6 +1,6 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-02 (roles + integration contracts finalized)
+Last updated: 2026-12-02 (course-context review recorded)
 
 Status reflects **actual repository contents**, not planned features.
 
@@ -26,7 +26,7 @@ Foundation scaffolding is on `main`. Team roles and integration contracts are fi
 - Shared `load_processed_recipes()` helper
 - Shared ingredient normalization + pantry staple helpers
 - Synthetic `data/sample/recipes.jsonl` plus dev/test query templates
-- Project memory docs (`AGENTS.md`, `docs/*`)
+- Project memory docs (`AGENTS.md`, `docs/*`) including `docs/COURSE_CONTEXT.md`
 
 ## What is partially implemented
 
@@ -53,9 +53,10 @@ Foundation scaffolding is on `main`. Team roles and integration contracts are fi
 
 ## Next steps
 
-1. Commit/push this shared-foundation update once approved
+1. Commit/push `docs/COURSE_CONTEXT.md` (+ related doc tweaks) when approved
 2. Andrew: download Food.com; implement preprocessing → `data/processed/recipes.jsonl`
-3. Ethan: implement rankers + `search()` against sample data first
+3. Ethan: implement `rank-bm25` baseline + ingredient-aware ranker + hand-rolled P@5/AP/MAP; wire `search()` on sample data first (see COURSE_CONTEXT)
 4. Momo: Streamlit flows using sample recipes / `search()` once available
 5. Everyone: draft pantry queries; collect human judgments on dev then test
-6. Issy: outline slides + LaTeX report structure in parallel
+6. Issy: outline slides + LaTeX report; cite Lec05 BM25 + Lec09 MAP; note A2 circular-eval caution
+
