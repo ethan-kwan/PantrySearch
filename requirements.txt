@@ -1,0 +1,5 @@
+pandas
+numpy
+rank-bm25
+streamlit
+matplotlib
