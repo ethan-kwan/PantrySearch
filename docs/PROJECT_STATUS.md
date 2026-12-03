@@ -1,18 +1,18 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-02 (course-context review recorded)
+Last updated: 2026-12-02 (BM25 baseline implemented locally on `feature/ranking`)
 
 Status reflects **actual repository contents**, not planned features.
 
 ## Summary
 
-Foundation scaffolding is on `main`. Team roles and integration contracts are finalized in docs/code helpers. **Ranking algorithms, preprocessing, evaluation metrics, and end-to-end search are still not implemented.** A tiny synthetic sample dataset enables parallel local work.
+Shared foundation is on `main`. Course context docs are on `feature/ranking`. **BM25 baseline is implemented locally** in `ranking/bm25_ranker.py` (tested on `data/sample/recipes.jsonl`) but **not committed yet** pending approval. Ingredient-aware ranking, `search()` wiring, evaluation metrics, and Food.com preprocessing remain unfinished.
 
 ## Team responsibilities
 
 | Person | Ownership | Code status |
 |--------|-----------|-------------|
-| Ethan | BM25, ingredient-aware ranking, evaluation, `search()` dispatcher | Stubs only |
+| Ethan | BM25, ingredient-aware ranking, evaluation, `search()` dispatcher | BM25 done locally; others stubbed |
 | Andrew | Food.com dataset + preprocessing → `recipes.jsonl` | Stub only |
 | Momo | Streamlit frontend | UI shell only |
 | Issy | LaTeX report + presentation coordination | Not in repo yet |
@@ -27,10 +27,11 @@ Foundation scaffolding is on `main`. Team roles and integration contracts are fi
 - Shared ingredient normalization + pantry staple helpers
 - Synthetic `data/sample/recipes.jsonl` plus dev/test query templates
 - Project memory docs (`AGENTS.md`, `docs/*`) including `docs/COURSE_CONTEXT.md`
+- **BM25 baseline** (`rank_bm25.BM25Okapi`, k1=1.5, b=0.75): reusable index, full `SearchResult`, overlap filter, edge-case handling — local on `feature/ranking`, awaiting commit approval
 
 ## What is partially implemented
 
-- `search()` signature/docs (Ethan to implement dispatcher; still `NotImplementedError`)
+- `search()` signature/docs (still `NotImplementedError`; not yet dispatching to BM25)
 - Ingredient-aware score formula (comment draft only)
 - Evaluation metric function signatures (unimplemented)
 - Preprocessing function signatures (unimplemented)
@@ -38,7 +39,7 @@ Foundation scaffolding is on `main`. Team roles and integration contracts are fi
 ## What has not been started
 
 - Food.com download / real `data/processed/recipes.jsonl`
-- BM25 and ingredient-aware algorithms
+- Ingredient-aware ranking algorithm
 - Human judgment collection
 - Metric implementations and experiment runs
 - Report/presentation materials
@@ -53,10 +54,11 @@ Foundation scaffolding is on `main`. Team roles and integration contracts are fi
 
 ## Next steps
 
-1. Commit/push `docs/COURSE_CONTEXT.md` (+ related doc tweaks) when approved
-2. Andrew: download Food.com; implement preprocessing → `data/processed/recipes.jsonl`
-3. Ethan: implement `rank-bm25` baseline + ingredient-aware ranker + hand-rolled P@5/AP/MAP; wire `search()` on sample data first (see COURSE_CONTEXT)
+1. Approve/commit/push BM25 implementation on `feature/ranking`
+2. Ethan: ingredient-aware ranker; wire `search()`; implement P@5/AP/MAP
+3. Andrew: download Food.com; implement preprocessing → `data/processed/recipes.jsonl`
 4. Momo: Streamlit flows using sample recipes / `search()` once available
 5. Everyone: draft pantry queries; collect human judgments on dev then test
 6. Issy: outline slides + LaTeX report; cite Lec05 BM25 + Lec09 MAP; note A2 circular-eval caution
+7. Watch BM25 scaling / exact ingredient-token matching limits on full Food.com corpus
 

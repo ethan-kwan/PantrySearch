@@ -1,7 +1,9 @@
 # Course context for PantrySearch (INFO 376)
 
 Last reviewed: 2026-12-02  
-Scope: research/planning only. Course notebooks were inspected in `../` (parent of this repo). **Do not copy notebooks into this repository.**
+Course notebooks were inspected in `../` (parent of this repo). **Do not copy notebooks into this repository.**
+
+**Implementation note:** BM25 baseline now lives in `ranking/bm25_ranker.py` using `BM25Okapi` (k1=1.5, b=0.75) over whole-ingredient tokens, consistent with the recommendation below.
 
 Parent materials live under `/Users/ethankwan/Desktop/INFO 376/` (siblings of `info376/`).
 

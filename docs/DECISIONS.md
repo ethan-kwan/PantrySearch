@@ -10,7 +10,15 @@ Newest finalized decisions first within each section.
 
 **Rationale:** Demonstrates INFO 376 knowledge in the writeup and evaluation code while staying practical for the Dec 8 demo (no Terrier/Java teammate setup). Avoids confusing Assignment 1 raw-TF “Best Match” with BM25, and avoids Assignment 2’s circular auto-qrels.
 
-**Status:** Planning decision recorded; algorithms still unimplemented.
+**Status:** BM25Okapi baseline implemented in `ranking/bm25_ranker.py` (k1=1.5, b=0.75; whole-ingredient tokens). Metrics still unimplemented.
+
+### D19 — Whole-ingredient BM25 tokens (2026-12-02)
+
+**Decision:** Each normalized ingredient string is one BM25 term (e.g. `"green onion"`, `"chicken breast"`). Do not whitespace-split ingredients for the MVP baseline.
+
+**Rationale:** Preserves multi-word food items as atomic units for pantry matching; aligns with shared `normalize_ingredient`.
+
+**Consequence:** Query `"chicken"` does **not** match document token `"chicken breast"` unless preprocessing later adds aliases.
 
 ### D8 — Team responsibilities (2026-12-02)
 
