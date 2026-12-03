@@ -8,8 +8,8 @@ Each recipe is a BM25 document whose tokens are normalized ingredient strings
 is a normalized pantry ingredient list. Scores use ``rank_bm25.BM25Okapi`` with
 course-aligned defaults ``k1=1.5``, ``b=0.75``.
 
-Matched / missing ingredients and coverage are computed separately from the
-BM25 score so Streamlit and descriptive metrics stay consistent across methods.
+Matched / missing ingredients and coverage come from ``common.pantry_fit`` so
+they match the ingredient-aware ranker exactly.
 """
 
 from __future__ import annotations
@@ -20,7 +20,11 @@ from typing import Optional
 from rank_bm25 import BM25Okapi
 
 from common.interfaces import Recipe, SearchQuery, SearchResult
-from common.normalization import PANTRY_STAPLES, normalize_ingredients
+from common.pantry_fit import (
+    has_ingredient_overlap,
+    normalized_unique_ingredients,
+    pantry_fit,
+)
 
 # Lecture 05 / Assignment 2 style Okapi parameters (rank-bm25 defaults).
 DEFAULT_K1 = 1.5
@@ -36,11 +40,6 @@ class BM25RecipeIndex:
     model: BM25Okapi
 
 
-def _unique_preserve_order(items: list[str]) -> list[str]:
-    """Drop duplicates while keeping first-seen order."""
-    return list(dict.fromkeys(items))
-
-
 def recipe_document_tokens(recipe: Recipe) -> list[str]:
     """
     Represent one recipe as a BM25 document.
@@ -48,33 +47,12 @@ def recipe_document_tokens(recipe: Recipe) -> list[str]:
     Tokens are normalized full ingredient strings (not split on whitespace),
     so ``"chicken breast"`` remains a single term.
     """
-    return _unique_preserve_order(normalize_ingredients(list(recipe.get("ingredients", []))))
+    return normalized_unique_ingredients(list(recipe.get("ingredients", [])))
 
 
 def query_tokens(query: SearchQuery) -> list[str]:
     """Represent a pantry query as BM25 query terms (unique, normalized)."""
-    return _unique_preserve_order(normalize_ingredients(list(query.get("ingredients") or [])))
-
-
-def pantry_fit(
-    pantry_ingredients: list[str],
-    recipe_ingredients: list[str],
-) -> tuple[list[str], list[str], float]:
-    """
-    Compute matched / missing ingredients and coverage independently of BM25.
-
-    - matched: recipe ingredients present in the pantry
-    - missing: non-staple recipe ingredients absent from the pantry
-    - coverage: |matched| / |unique recipe ingredients| (0 if recipe empty)
-    """
-    pantry = set(normalize_ingredients(pantry_ingredients))
-    recipe_terms = _unique_preserve_order(normalize_ingredients(recipe_ingredients))
-    matched = [ing for ing in recipe_terms if ing in pantry]
-    missing = [
-        ing for ing in recipe_terms if ing not in pantry and ing not in PANTRY_STAPLES
-    ]
-    coverage = (len(matched) / len(recipe_terms)) if recipe_terms else 0.0
-    return matched, missing, coverage
+    return normalized_unique_ingredients(list(query.get("ingredients") or []))
 
 
 def build_bm25_index(
@@ -135,19 +113,17 @@ def rank_bm25(
         return []
 
     pantry_list = tokens
-    pantry_set = set(tokens)
     scores = active_index.model.get_scores(tokens)
 
     candidates: list[tuple[float, str, int]] = []
     for i, recipe in enumerate(active_index.recipes):
-        doc_terms = active_index.documents[i]
-        if not pantry_set.intersection(doc_terms):
+        recipe_ings = list(recipe.get("ingredients", []))
+        if not has_ingredient_overlap(pantry_list, recipe_ings):
             continue
         score = float(scores[i])
         recipe_id = str(recipe.get("recipe_id", ""))
         candidates.append((score, recipe_id, i))
 
-    # Descending BM25 score; ascending recipe_id for stable ties.
     candidates.sort(key=lambda row: (-row[0], row[1]))
 
     results: list[SearchResult] = []

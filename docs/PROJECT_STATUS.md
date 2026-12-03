@@ -1,64 +1,64 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-02 (BM25 baseline implemented locally on `feature/ranking`)
+Last updated: 2026-12-02 (ingredient-aware + search() ready to push)
 
 Status reflects **actual repository contents**, not planned features.
 
 ## Summary
 
-Shared foundation is on `main`. Course context docs are on `feature/ranking`. **BM25 baseline is implemented locally** in `ranking/bm25_ranker.py` (tested on `data/sample/recipes.jsonl`) but **not committed yet** pending approval. Ingredient-aware ranking, `search()` wiring, evaluation metrics, and Food.com preprocessing remain unfinished.
+- `feature/ranking` on remote includes course context + BM25 (`baffa15`).
+- Ingredient-aware ranker, shared pantry-fit (staple-aware coverage), `search()` dispatcher, pantry-fit tests, and `app/dev_ranker_demo.py` are prepared for commit.
+- Momo's `app/streamlit_app.py` left as the official frontend shell; use the separate dev demo for local ranking checks.
+- Preprocessing, evaluation metrics, and Food.com data remain unfinished.
+- Synthetic side-by-side runs are for integration checks only — **not** evidence that either method is better.
 
 ## Team responsibilities
 
 | Person | Ownership | Code status |
 |--------|-----------|-------------|
-| Ethan | BM25, ingredient-aware ranking, evaluation, `search()` dispatcher | BM25 done locally; others stubbed |
-| Andrew | Food.com dataset + preprocessing → `recipes.jsonl` | Stub only |
-| Momo | Streamlit frontend | UI shell only |
-| Issy | LaTeX report + presentation coordination | Not in repo yet |
+| Ethan | BM25, ingredient-aware ranking, evaluation, `search()` | BM25 on remote; ingredient-aware + `search()` + pantry_fit fix pending this push |
+| Andrew | Food.com dataset + preprocessing → `recipes.jsonl` | Stub; note exact-match / alias coordination in preprocessing docs |
+| Momo | Streamlit frontend | UI shell; can call `search()` once merged |
+| Issy | LaTeX report + presentation | Not in repo yet |
 | Everyone | Human relevance judgments + testing | Query templates in `data/sample/` |
 
 ## What is implemented and working
 
-- README / folder layout / `.gitignore` / `requirements.txt`
-- Shared types in `common/interfaces.py`
-- Streamlit UI shell (ingredient input → calls stub `search()`)
-- Shared `load_processed_recipes()` helper
-- Shared ingredient normalization + pantry staple helpers
-- Synthetic `data/sample/recipes.jsonl` plus dev/test query templates
-- Project memory docs (`AGENTS.md`, `docs/*`) including `docs/COURSE_CONTEXT.md`
-- **BM25 baseline** (`rank_bm25.BM25Okapi`, k1=1.5, b=0.75): reusable index, full `SearchResult`, overlap filter, edge-case handling — local on `feature/ranking`, awaiting commit approval
+- Foundation + sample corpus + shared loader/normalization
+- BM25Okapi baseline (committed on `feature/ranking`)
+- Shared pantry-fit helper (`common/pantry_fit.py`) with staple-aware coverage
+- Ingredient-aware ranking (provisional weights 1.0 / 0.15)
+- `common.interfaces.search` dispatcher
+- `tests/test_pantry_fit.py` (zero-missing ⇒ 100% coverage)
+- Temporary `app/dev_ranker_demo.py` for interactive sample-corpus ranking
+- Course context docs
 
 ## What is partially implemented
 
-- `search()` signature/docs (still `NotImplementedError`; not yet dispatching to BM25)
-- Ingredient-aware score formula (comment draft only)
-- Evaluation metric function signatures (unimplemented)
-- Preprocessing function signatures (unimplemented)
+- Official Streamlit shell (`app/streamlit_app.py`, Momo) — still a placeholder layout
+- Evaluation metric stubs only
+- Preprocessing stubs only
 
 ## What has not been started
 
 - Food.com download / real `data/processed/recipes.jsonl`
-- Ingredient-aware ranking algorithm
 - Human judgment collection
-- Metric implementations and experiment runs
+- Metric implementations / experiment scripts
+- Weight tuning on **dev** judgments (not started; must not use test set)
 - Report/presentation materials
-- Wiring live search in Streamlit beyond the stub warning
+- Ingredient aliasing (Andrew + shared normalization)
 
 ## Blockers / risks
 
-- Real dataset still needed for final experiments (Andrew)
-- Human judgments needed before final P@5 / MAP@10 (everyone)
-- Tight deadlines: presentation Dec 8, report Dec 10, 2026
-- Weight tuning must stay on dev queries only (do not fit on test)
+- Exact whole-ingredient matching (`chicken` ≠ `chicken breast`)
+- No real corpus yet
+- Human qrels still needed for P@5 / MAP@10
+- Deadlines: presentation Dec 8, report Dec 10
 
 ## Next steps
 
-1. Approve/commit/push BM25 implementation on `feature/ranking`
-2. Ethan: ingredient-aware ranker; wire `search()`; implement P@5/AP/MAP
-3. Andrew: download Food.com; implement preprocessing → `data/processed/recipes.jsonl`
-4. Momo: Streamlit flows using sample recipes / `search()` once available
-5. Everyone: draft pantry queries; collect human judgments on dev then test
-6. Issy: outline slides + LaTeX report; cite Lec05 BM25 + Lec09 MAP; note A2 circular-eval caution
-7. Watch BM25 scaling / exact ingredient-token matching limits on full Food.com corpus
-
+1. Ethan: evaluation metrics (P@5/AP/MAP) + experiment harness on sample/dev (not started)
+2. Andrew: Food.com preprocessing; discuss aliases with team
+3. Momo: evolve official Streamlit app (leave `dev_ranker_demo.py` as Ethan-only helper)
+4. Everyone: label judgments on dev then test
+5. Issy: slides/report outline

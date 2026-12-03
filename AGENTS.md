@@ -43,13 +43,14 @@ common/          Shared TypedDicts, I/O helper, normalization/staples, search()
 data/raw/        Local Food.com download (gitignored)
 data/processed/  Local recipes.jsonl (gitignored)
 data/sample/     Tiny synthetic recipes + dev/test query templates (in git)
-docs/            PROJECT_STATUS.md, DECISIONS.md
+docs/            PROJECT_STATUS.md, DECISIONS.md, COURSE_CONTEXT.md
 ```
 
 **Data flow:** `data/raw` → preprocessing → `data/processed/recipes.jsonl` → rankers → `SearchResult` → app / evaluation.  
 For local parallel work without Food.com: use `data/sample/recipes.jsonl` via `load_processed_recipes(...)`.
 
-**Contract** (`common/interfaces.py`): `Recipe`, `SearchQuery`, `SearchResult`, `RankingMethod`, `search(...)`.
+**Contract** (`common/interfaces.py`): `Recipe`, `SearchQuery`, `SearchResult`, `RankingMethod`, `search(...)`.  
+**Shared pantry-fit:** `common/pantry_fit.py` (exact whole-ingredient match; aliases only via Andrew/`common.normalization`).
 
 ## Technology stack
 

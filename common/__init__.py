@@ -19,6 +19,11 @@ from .normalization import (
     normalize_ingredient,
     normalize_ingredients,
 )
+from .pantry_fit import (
+    has_ingredient_overlap,
+    normalized_unique_ingredients,
+    pantry_fit,
+)
 
 __all__ = [
     "DEFAULT_PROCESSED_PATH",
@@ -28,10 +33,13 @@ __all__ = [
     "SAMPLE_RECIPES_PATH",
     "SearchQuery",
     "SearchResult",
+    "has_ingredient_overlap",
     "is_pantry_staple",
     "load_processed_recipes",
     "non_staple_ingredients",
     "normalize_ingredient",
     "normalize_ingredients",
+    "normalized_unique_ingredients",
+    "pantry_fit",
     "search",
 ]

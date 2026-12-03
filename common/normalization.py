@@ -3,6 +3,12 @@ Shared ingredient normalization and pantry-staple rules.
 
 Andrew's preprocessing and Ethan's rankers should all use these helpers so
 BM25 and ingredient-aware methods stay comparable.
+
+Matching limitation (coordinate with Andrew — do not patch only in rankers):
+normalization is string-level cleanup only. Exact equality is required after
+normalize, so query ``"chicken"`` does not match recipe ``"chicken breast"``.
+If we add aliases, stems, or hierarchy expansion, implement them here (or in
+preprocessing that writes ``recipes.jsonl``) so both rankers stay aligned.
 """
 
 from __future__ import annotations

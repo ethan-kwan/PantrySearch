@@ -75,16 +75,26 @@ def search(
     top_k:
         Maximum number of results to return.
     recipes:
-        Optional in-memory recipes. If omitted, implementations should load
-        via ``common.io.load_processed_recipes`` (processed or sample path).
+        Optional in-memory recipes. If omitted, loads
+        ``data/processed/recipes.jsonl`` via ``load_processed_recipes``.
+        For local demos without Food.com, pass recipes loaded from
+        ``data/sample/recipes.jsonl``.
 
     Returns
     -------
     list[SearchResult]
-        Recipes sorted by descending score. Every result must include matched /
-        missing ingredients and coverage, regardless of ranking method.
+        Recipes sorted by descending score. Every result includes matched /
+        missing ingredients and coverage from ``common.pantry_fit``.
     """
-    raise NotImplementedError(
-        "Ethan: wire search() to ranking.bm25_ranker / "
-        "ranking.ingredient_ranker once those modules are ready."
-    )
+    # Local imports keep module import light and avoid circular imports.
+    from common.io import load_processed_recipes
+    from ranking.bm25_ranker import rank_bm25
+    from ranking.ingredient_ranker import rank_ingredient_aware
+
+    corpus = recipes if recipes is not None else load_processed_recipes()
+
+    if method == "bm25":
+        return rank_bm25(query=query, recipes=corpus, top_k=top_k)
+    if method == "ingredient_aware":
+        return rank_ingredient_aware(query=query, recipes=corpus, top_k=top_k)
+    raise ValueError(f"Unknown ranking method: {method!r}")

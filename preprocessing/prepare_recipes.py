@@ -7,6 +7,10 @@ Responsibilities:
 - Read raw CSVs from ``data/raw/``
 - Clean and normalize ingredients via ``common.normalization``
 - Export ``data/processed/recipes.jsonl`` (one Recipe JSON object per line)
+
+Note for Andrew: rankers use exact equality on normalized whole-ingredient
+tokens (``"chicken"`` ≠ ``"chicken breast"``). Any aliasing or canonicalization
+belongs in this preprocessing / ``common.normalization`` path, not in rankers.
 """
 
 from __future__ import annotations

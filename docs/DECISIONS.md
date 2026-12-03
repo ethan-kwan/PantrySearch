@@ -20,6 +20,33 @@ Newest finalized decisions first within each section.
 
 **Consequence:** Query `"chicken"` does **not** match document token `"chicken breast"` unless preprocessing later adds aliases.
 
+### D20 — Shared pantry-fit helper (2026-12-02)
+
+**Decision:** Both rankers use `common.pantry_fit.pantry_fit` / `has_ingredient_overlap`.
+
+Definitions:
+- matched = recipe ingredients present in the typed pantry (exact normalized token match)
+- missing = non-staple recipe ingredients absent from pantry (`PANTRY_STAPLES`)
+- coverage = |recipe ingredients in pantry **or** assumed staples| / |unique recipe ingredients|
+
+**Invariant:** if `missing` is empty and the recipe is non-empty, coverage is `1.0`.
+
+**Rationale:** Fair method comparison and identical UI fields. Staples are assumed available for coverage so they do not silently deflate coverage while being excluded from missing.
+
+### D21 — Ingredient-aware provisional weights (2026-12-02)
+
+**Decision:**  
+`score = coverage_weight * coverage - missing_penalty * missing_count`  
+Defaults: `coverage_weight=1.0`, `missing_penalty=0.15` (configurable; **not** tuned on test).
+
+**Rationale:** Simple interpretable starting point before human-judgment dev tuning.
+
+### D22 — Unified `search()` dispatcher (2026-12-02)
+
+**Decision:** `common.interfaces.search` routes to `rank_bm25` / `rank_ingredient_aware`. Optional in-memory `recipes`; otherwise loads processed JSONL.
+
+**Rationale:** Single entry point for Streamlit and evaluation.
+
 ### D8 — Team responsibilities (2026-12-02)
 
 **Decision:** Ethan — ranking, evaluation, `search()` integration. Andrew — dataset/preprocessing. Momo — Streamlit. Issy — LaTeX report/presentation. Everyone — human judgments and testing.
