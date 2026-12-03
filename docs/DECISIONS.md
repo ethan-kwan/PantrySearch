@@ -47,6 +47,16 @@ Defaults: `coverage_weight=1.0`, `missing_penalty=0.15` (configurable; **not** t
 
 **Rationale:** Single entry point for Streamlit and evaluation.
 
+**Status:** Implemented.
+
+### D23 — Temporary ranking demo UI (2026-12-02)
+
+**Decision:** Ship interactive checks in `app/dev_ranker_demo.py` + `app/path_setup.py`, separate from Momo’s `app/streamlit_app.py`.
+
+Display rules (demo only): Matched (count) and Missing (count) as comma-separated lists; assumed staples marked `*`; missing text in red; show Coverage `a/b = %` for both methods; show custom Score formula only for ingredient-aware.
+
+**Rationale:** Let Ethan validate rankers without blocking or rewriting the official frontend. Streamlit puts `app/` on `sys.path`, so `path_setup.ensure_repo_root()` is required for `import common`.
+
 ### D8 — Team responsibilities (2026-12-02)
 
 **Decision:** Ethan — ranking, evaluation, `search()` integration. Andrew — dataset/preprocessing. Momo — Streamlit. Issy — LaTeX report/presentation. Everyone — human judgments and testing.
@@ -129,21 +139,30 @@ Defaults: `coverage_weight=1.0`, `missing_penalty=0.15` (configurable; **not** t
 
 ### D6 — Ingredient-aware score shape (provisional, 2026-12-02)
 
-**Decision (still draft until Ethan implements):**  
+**Decision:**  
 `score = coverage_weight * coverage - missing_penalty * missing_count`  
-Tune weights on **dev** only.
+Defaults `1.0` / `0.15` (D21). Tune weights on **dev** only after human judgments exist.
+
+**Status:** Implemented in `ranking/ingredient_ranker.py` (weights still provisional).
 
 ### D7 — Placeholder-first foundation (2026-12-02)
 
 **Decision:** Ship stubs before algorithms so teammates can work in parallel.
 
+## Session note — 2026-12-02 ranking day
+
+Completed on `feature/ranking`: course context docs; BM25Okapi baseline; shared pantry-fit (staple-aware coverage); ingredient-aware ranker; `search()`; pantry-fit unit tests; Streamlit path fix; compact demo UI with formulas. Manual IA smoke tests recorded in `PROJECT_STATUS.md`.
+
+Next session focus: BM25 review, method comparison discussion, start evaluation metrics (no more ranker feature work unless bugs).
+
 ## Unresolved questions
 
 - Exact human-judgment protocol (binary vs graded; how many judges per query)?
 - How many dev vs test queries can the team label before Dec 8?
-- BM25 document fields once ingredient-only queries are fixed (ingredients-only vs name+ingredients)?
-- Final default `coverage_weight` / `missing_penalty` after dev tuning?
+- Whether BM25 should index only ingredients (current) vs name+ingredients later?
+- Final `coverage_weight` / `missing_penalty` after **dev** tuning?
 - Full ~231k recipes vs sampled subset for indexing speed?
+- Ingredient alias strategy with Andrew (`chicken` vs `chicken breast`)?
 
 ## Rejected / deferred
 
