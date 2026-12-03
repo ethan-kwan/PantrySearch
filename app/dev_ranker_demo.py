@@ -16,12 +16,18 @@ from path_setup import ensure_repo_root
 
 ensure_repo_root()
 
+import html
+
 import streamlit as st
 
 from common.interfaces import Recipe, SearchQuery, SearchResult, search
 from common.io import SAMPLE_RECIPES_PATH, load_processed_recipes
 from common.normalization import PANTRY_STAPLES
 from common.pantry_fit import normalized_unique_ingredients
+from ranking.ingredient_ranker import (
+    DEFAULT_COVERAGE_WEIGHT,
+    DEFAULT_MISSING_PENALTY,
+)
 
 
 @st.cache_data
@@ -33,49 +39,83 @@ def _format_display_fields(
     result: SearchResult,
     recipe: Recipe,
 ) -> dict[str, object]:
-    """
-    Build display-only labels from SearchResult + full recipe ingredients.
-
-    Does not change ranking or the SearchResult contract.
-    - matched display: typed pantry hits + assumed staples (staples marked *)
-    - total list: every recipe ingredient tagged available / missing
-    - matched_count / total_count mirrors staple-aware coverage
-    """
+    """Build display-only labels from SearchResult + full recipe ingredients."""
     recipe_terms = normalized_unique_ingredients(list(recipe.get("ingredients", [])))
     explicit = set(result["matched_ingredients"])
     missing = set(result["missing_ingredients"])
 
-    # Explicit pantry hits first (no asterisk); then assumed staples (*).
-    matched_display: list[str] = [ing for ing in recipe_terms if ing in explicit]
+    # Explicit pantry hits, then assumed staples marked with *.
+    matched_labels: list[str] = [ing for ing in recipe_terms if ing in explicit]
     for ing in recipe_terms:
         if ing in explicit or ing in missing:
             continue
         if ing in PANTRY_STAPLES:
-            matched_display.append(f"{ing}*")
+            matched_labels.append(f"{ing}*")
 
-    total_lines: list[str] = []
-    available_count = 0
-    for ing in recipe_terms:
-        if ing in missing:
-            total_lines.append(f"{ing} (missing)")
-        elif ing in explicit:
-            total_lines.append(f"{ing} (available)")
-            available_count += 1
-        elif ing in PANTRY_STAPLES:
-            total_lines.append(f"{ing} (available*)")
-            available_count += 1
-        else:
-            # Should not happen if SearchResult matches pantry_fit, but be safe.
-            total_lines.append(f"{ing} (missing)")
+    matched_html_parts = [html.escape(label) for label in matched_labels]
+    missing_html_parts = [
+        f'<span style="color:#c62828">{html.escape(ing)}</span>'
+        for ing in recipe_terms
+        if ing in missing
+    ]
 
+    # Coverage numerator: everything not in the non-staple missing set
+    # (typed pantry matches + assumed staples).
+    available_count = sum(1 for ing in recipe_terms if ing not in missing)
     total_count = len(recipe_terms)
+    missing_count = len(result["missing_ingredients"])
     return {
-        "matched_display": matched_display,
-        "total_lines": total_lines,
+        "matched_html": ", ".join(matched_html_parts) if matched_html_parts else "—",
+        "missing_html": ", ".join(missing_html_parts) if missing_html_parts else "—",
+        "matched_count": len(matched_labels),
         "available_count": available_count,
         "total_count": total_count,
-        "missing_count": len(result["missing_ingredients"]),
+        "missing_count": missing_count,
     }
+
+
+def _render_result_card(
+    rank: int,
+    result: SearchResult,
+    recipe: Recipe,
+    method: str,
+) -> None:
+    display = _format_display_fields(result, recipe)
+    available_count = int(display["available_count"])
+    total_count = int(display["total_count"])
+    missing_count = int(display["missing_count"])
+    matched_count = int(display["matched_count"])
+    coverage_value = available_count / total_count if total_count else 0.0
+
+    st.subheader(f"{rank}. {result['name']}")
+    st.markdown(
+        f"**Matched ({matched_count}):** {display['matched_html']}",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f"**Missing ({missing_count}):** {display['missing_html']}",
+        unsafe_allow_html=True,
+    )
+
+    st.write("")
+    if total_count:
+        st.markdown(
+            f"**Coverage:** {available_count} / {total_count} = {coverage_value:.1%}"
+        )
+    else:
+        st.markdown("**Coverage:** 0 / 0 = 0.0%")
+
+    if method == "ingredient_aware":
+        weighted_coverage = DEFAULT_COVERAGE_WEIGHT * coverage_value
+        st.markdown(
+            f"**Score:** {weighted_coverage:.4f} − "
+            f"{DEFAULT_MISSING_PENALTY:g} × {missing_count} = "
+            f"{result['score']:.4f}"
+        )
+    else:
+        st.markdown(f"**BM25 score:** {result['score']:.4f}")
+
+    st.divider()
 
 
 def main() -> None:
@@ -83,7 +123,7 @@ def main() -> None:
     st.caption(
         "Temporary development UI using the synthetic sample corpus. "
         "Momo owns ``app/streamlit_app.py`` for the real frontend. "
-        "Ingredients marked with * are assumed pantry staples."
+        "UI build: matched/missing lists + coverage/score formulas."
     )
 
     recipes = _load_sample_recipes()
@@ -98,49 +138,46 @@ def main() -> None:
     method = st.selectbox("Ranking method", ["ingredient_aware", "bm25"])
     top_k = st.slider("Number of results", min_value=1, max_value=20, value=5)
 
-    if st.button("Search", type="primary"):
-        ingredients = [item.strip() for item in ingredients_text.split(",") if item.strip()]
+    run_search = st.button("Search", type="primary")
+    if run_search:
+        ingredients = [
+            item.strip() for item in ingredients_text.split(",") if item.strip()
+        ]
         query: SearchQuery = {"ingredients": ingredients, "text": None}
-        results = search(query=query, method=method, top_k=top_k, recipes=recipes)
+        st.session_state["demo_method"] = method
+        st.session_state["demo_results"] = search(
+            query=query,
+            method=method,
+            top_k=top_k,
+            recipes=recipes,
+        )
 
-        if not results:
-            st.warning("No overlapping recipes found for that pantry.")
-            return
+    results = st.session_state.get("demo_results")
+    active_method = st.session_state.get("demo_method", method)
 
-        for rank, result in enumerate(results, start=1):
-            recipe = recipes_by_id.get(str(result["recipe_id"]))
-            if recipe is None:
-                st.warning(f"Missing recipe record for {result['recipe_id']}")
-                continue
+    if results is None:
+        st.info("Enter pantry ingredients and click **Search**.")
+        return
 
-            display = _format_display_fields(result, recipe)
-            available_count = int(display["available_count"])
-            total_count = int(display["total_count"])
-            ratio = (available_count / total_count) if total_count else 0.0
+    if not results:
+        st.warning("No overlapping recipes found for that pantry.")
+        return
 
-            st.subheader(f"{rank}. {result['name']}")
-            st.write(
-                f"**score:** {result['score']:.4f} · "
-                f"**coverage:** {result['coverage']:.1%} "
-                f"({available_count}/{total_count}) · "
-                f"**missing count:** {display['missing_count']}"
-            )
-            st.caption(
-                f"matched/total = {available_count}/{total_count} = {ratio:.1%} "
-                f"(should match coverage {result['coverage']:.1%})"
-            )
-            st.write(
-                "**matched (explicit + assumed staples*):** "
-                + (", ".join(display["matched_display"]) or "—")
-            )
-            st.write("**total ingredients:**")
-            for line in display["total_lines"]:
-                st.write(f"- {line}")
-            st.write(
-                "**missing (non-staples):** "
-                + (", ".join(result["missing_ingredients"]) or "—")
-            )
-            st.divider()
+    st.markdown(
+        '<p style="font-size:0.9rem;margin:0.25rem 0 0.75rem 0">'
+        "<strong>Legend:</strong> "
+        '<span style="color:#c62828">red</span> = missing non-staple ingredient; '
+        "<code>*</code> = assumed pantry staple (counts as available for coverage)."
+        "</p>",
+        unsafe_allow_html=True,
+    )
+
+    for rank, result in enumerate(results, start=1):
+        recipe = recipes_by_id.get(str(result["recipe_id"]))
+        if recipe is None:
+            st.warning(f"Missing recipe record for {result['recipe_id']}")
+            continue
+        _render_result_card(rank, result, recipe, active_method)
 
 
 if __name__ == "__main__":

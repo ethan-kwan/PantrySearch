@@ -1,6 +1,6 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-02 (ingredient-aware + search() ready to push)
+Last updated: 2026-12-02 (dev demo UI finalized for today)
 
 Status reflects **actual repository contents**, not planned features.
 
@@ -31,6 +31,7 @@ Status reflects **actual repository contents**, not planned features.
 - `common.interfaces.search` dispatcher
 - `tests/test_pantry_fit.py` (zero-missing ⇒ 100% coverage)
 - Temporary `app/dev_ranker_demo.py` for interactive sample-corpus ranking
+  (matched/missing lists with staple `*` + red missing; coverage/score formulas)
 - `app/path_setup.py` so Streamlit can `import common` (demo uses it; Momo’s app not modified yet)
 - Course context docs
 
