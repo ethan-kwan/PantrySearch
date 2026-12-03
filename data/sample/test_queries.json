@@ -1,0 +1,17 @@
+[
+  {
+    "query_id": "test_001",
+    "ingredients": ["salmon", "rice", "garlic"],
+    "notes": "Held-out test query. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_002",
+    "ingredients": ["lentils", "carrot", "onion"],
+    "notes": "Held-out test query. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_003",
+    "ingredients": ["chickpeas", "cucumber", "tomato"],
+    "notes": "Held-out test query. Do not use for weight tuning."
+  }
+]

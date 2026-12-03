@@ -11,10 +11,9 @@ PantrySearch helps users find recipes based on the ingredients they already have
 **Dataset:** [Food.com Recipes and Interactions](https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions) (231,637 recipes).
 
 **Evaluation metrics:**
-- Precision@5
-- MAP@10
-- Average ingredient coverage
-- Average missing ingredient count
+- Precision@5 and MAP@10 (human relevance judgments; primary)
+- Average ingredient coverage and average missing ingredient count (descriptive)
+- Tune ranking weights on **dev** queries; report finals on held-out **test** queries
 
 ## Dataset Setup
 
@@ -58,32 +57,36 @@ streamlit run app/streamlit_app.py
 ```
 info376/
 ├── README.md
+├── AGENTS.md
 ├── requirements.txt
 ├── .gitignore
 ├── data/
-│   ├── raw/                 # Downloaded dataset (not committed)
-│   └── processed/           # Cleaned / intermediate outputs (not committed)
-├── preprocessing/           # Load, clean, and normalize recipe data
-├── ranking/                 # BM25 baseline + ingredient-aware ranker
-├── evaluation/              # Precision@k, MAP, coverage, missing-ingredient metrics
-├── app/                     # Streamlit search interface
-└── common/                  # Shared data formats and search interfaces
+│   ├── raw/                 # Downloaded Food.com dataset (not committed)
+│   ├── processed/           # recipes.jsonl from preprocessing (not committed)
+│   └── sample/              # Tiny synthetic recipes + query templates (committed)
+├── preprocessing/           # Andrew: load, clean, normalize, export JSONL
+├── ranking/                 # Ethan: BM25 + ingredient-aware rankers
+├── evaluation/              # Ethan: metrics + experiments
+├── app/                     # Momo: Streamlit search interface
+├── common/                  # Shared contracts, loader, normalization, search()
+└── docs/                    # PROJECT_STATUS.md, DECISIONS.md
 ```
 
 ## Team Responsibilities
 
-Assign names when roles are finalized. Suggested ownership for parallel work:
-
 | Area | Responsibilities | Owner |
 |------|------------------|-------|
-| Preprocessing | Dataset loading, cleaning, ingredient normalization, processed exports | _Unassigned_ |
-| BM25 ranking | Index construction and BM25 baseline retrieval | _Unassigned_ |
-| Ingredient-aware ranking | Coverage/missing-ingredient scoring and ranking logic | _Unassigned_ |
-| Evaluation | Metric implementations, experiment scripts, result plots | _Unassigned_ |
-| Streamlit app | Search UI, result display, method comparison view | _Unassigned_ |
-| Integration / docs | Interfaces, README upkeep, final report coordination | _Unassigned_ |
+| Preprocessing | Food.com download, cleaning, normalization, `data/processed/recipes.jsonl` | Andrew |
+| BM25 ranking | Index construction and BM25 baseline retrieval | Ethan |
+| Ingredient-aware ranking | Coverage / missing-ingredient scoring and ranking | Ethan |
+| Evaluation | Metrics, experiments, plots; human-judgment eval protocol | Ethan |
+| Search integration | Unified `common.interfaces.search` dispatcher | Ethan |
+| Streamlit app | Search UI, result display, method comparison view | Momo |
+| Report / presentation | LaTeX report and presentation coordination | Issy |
+| Judgments / testing | Human relevance labels; manual testing | Everyone |
 
-Shared contract for integration: see `common/interfaces.py`.
+Shared contract: `common/interfaces.py`.  
+Local parallel development without Food.com: `data/sample/recipes.jsonl` via `common.io.load_processed_recipes`.
 
 ## Git Collaboration
 

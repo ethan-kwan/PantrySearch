@@ -1,10 +1,13 @@
 """
 Streamlit interface for PantrySearch.
 
+Owner: Momo
+
 Responsibilities:
-- Let users enter available pantry ingredients
-- Call the shared ``common.interfaces.search`` entry point
+- Let users enter available pantry ingredients (MVP: no free-text box)
+- Call the shared ``common.interfaces.search`` entry point (Ethan)
 - Display ranked recipes for BM25 and/or ingredient-aware ranking
+- During early development, may load ``data/sample/recipes.jsonl``
 """
 
 from __future__ import annotations

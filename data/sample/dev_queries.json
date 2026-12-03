@@ -1,0 +1,17 @@
+[
+  {
+    "query_id": "dev_001",
+    "ingredients": ["chicken", "rice", "garlic"],
+    "notes": "Weeknight pantry; use for weight tuning only."
+  },
+  {
+    "query_id": "dev_002",
+    "ingredients": ["pasta", "tomato", "garlic"],
+    "notes": "Vegetarian pasta pantry; use for weight tuning only."
+  },
+  {
+    "query_id": "dev_003",
+    "ingredients": ["egg", "spinach", "cheese"],
+    "notes": "Breakfast pantry; use for weight tuning only."
+  }
+]

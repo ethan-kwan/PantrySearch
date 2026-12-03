@@ -3,6 +3,12 @@ Shared data formats and search function interface for PantrySearch.
 
 Teammates should implement ranking and preprocessing against these contracts
 so the Streamlit app and evaluation scripts can call a single search entry point.
+
+Ownership:
+- Andrew produces ``data/processed/recipes.jsonl`` (``Recipe`` per line)
+- Ethan implements BM25 / ingredient-aware rankers and this ``search()`` dispatcher
+- Momo's Streamlit UI calls ``search()``
+- Both rankers must return the complete ``SearchResult`` schema
 """
 
 from __future__ import annotations
@@ -24,14 +30,24 @@ class Recipe(TypedDict):
 
 
 class SearchQuery(TypedDict):
-    """User query expressed as available pantry ingredients (and optional text)."""
+    """
+    User query expressed as available pantry ingredients.
+
+    MVP: use ``ingredients`` only. ``text`` is reserved and deferred
+    (no free-text search in the Dec 8 MVP).
+    """
 
     ingredients: list[str]
     text: Optional[str]
 
 
 class SearchResult(TypedDict):
-    """One ranked recipe returned by a search method."""
+    """
+    One ranked recipe returned by a search method.
+
+    Required for **both** BM25 and ingredient-aware ranking so the UI and
+    descriptive metrics can show pantry fit alongside the method score.
+    """
 
     recipe_id: str
     name: str
@@ -48,32 +64,27 @@ def search(
     recipes: Optional[list[Recipe]] = None,
 ) -> list[SearchResult]:
     """
-    Shared search entry point for the app and evaluation code.
+    Unified search entry point (owned by Ethan).
 
     Parameters
     ----------
     query:
-        Ingredients (and optional free-text) provided by the user.
+        Pantry ingredients (``text`` unused in MVP).
     method:
-        Ranking strategy to use: ``"bm25"`` or ``"ingredient_aware"``.
+        ``"bm25"`` or ``"ingredient_aware"``.
     top_k:
         Maximum number of results to return.
     recipes:
-        Optional in-memory recipe collection. If omitted, implementations may
-        load from ``data/processed/``.
+        Optional in-memory recipes. If omitted, implementations should load
+        via ``common.io.load_processed_recipes`` (processed or sample path).
 
     Returns
     -------
     list[SearchResult]
-        Recipes sorted by descending score.
-
-    Notes
-    -----
-    This is a placeholder contract only. Ranking teammates should replace the
-    body by dispatching to ``ranking.bm25_ranker`` or
-    ``ranking.ingredient_ranker``.
+        Recipes sorted by descending score. Every result must include matched /
+        missing ingredients and coverage, regardless of ranking method.
     """
     raise NotImplementedError(
-        "Implement search() by wiring ranking.bm25_ranker / "
+        "Ethan: wire search() to ranking.bm25_ranker / "
         "ranking.ingredient_ranker once those modules are ready."
     )

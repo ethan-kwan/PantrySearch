@@ -1,0 +1,110 @@
+# Decision log — PantrySearch
+
+Newest finalized decisions first within each section.
+
+## Accepted decisions
+
+### D8 — Team responsibilities (2026-12-02)
+
+**Decision:** Ethan — ranking, evaluation, `search()` integration. Andrew — dataset/preprocessing. Momo — Streamlit. Issy — LaTeX report/presentation. Everyone — human judgments and testing.
+
+**Rationale:** Clear parallel ownership before Dec 8 presentation.
+
+### D9 — Processed dataset format (2026-12-02)
+
+**Decision:** JSONL at `data/processed/recipes.jsonl`, one `Recipe` TypedDict object per line.
+
+**Rationale:** Simple, streaming-friendly, matches the shared schema without extra dependencies.
+
+### D10 — Shared loader (2026-12-02)
+
+**Decision:** `common.io.load_processed_recipes(path=...)` is the shared read helper. Default path: `data/processed/recipes.jsonl`. Sample path: `data/sample/recipes.jsonl`.
+
+**Rationale:** Preprocessing, ranking, evaluation, and Streamlit should not invent separate loaders.
+
+### D11 — Complete `SearchResult` for both rankers (2026-12-02)
+
+**Decision:** BM25 and ingredient-aware methods both return full `SearchResult` fields: `matched_ingredients`, `missing_ingredients`, and `coverage`, in addition to identity + `score`.
+
+**Rationale:** Streamlit and descriptive metrics need pantry-fit fields even when the rank score comes from BM25.
+
+### D12 — Unified `search()` ownership (2026-12-02)
+
+**Decision:** Ethan owns the dispatcher in `common.interfaces.search` that routes to BM25 / ingredient-aware rankers.
+
+**Rationale:** Single integration point for app and evaluation.
+
+### D13 — Synthetic sample dataset (2026-12-02)
+
+**Decision:** Commit a tiny synthetic corpus under `data/sample/` for local development/testing.
+
+**Rationale:** Ranking, evaluation, and frontend can proceed before Food.com preprocessing is ready.
+
+### D14 — Shared normalization and pantry staples (2026-12-02)
+
+**Decision:** Both ranking methods (and preprocessing) use `common.normalization` for ingredient normalization and pantry-staple handling.
+
+**Rationale:** Comparable behavior across methods; avoid divergent string cleaning.
+
+### D15 — Ingredient-only MVP queries (2026-12-02)
+
+**Decision:** Focus on pantry ingredient lists. Defer optional free-text search (`SearchQuery.text` remains optional/unused for MVP).
+
+**Rationale:** Matches the research question and reduces scope before Dec 8.
+
+### D16 — Human judgments for P@5 and MAP@10 (2026-12-02)
+
+**Decision:** Final Precision@5 and MAP@10 use human relevance judgments. Do **not** use ingredient-coverage thresholds as primary ground truth.
+
+**Rationale:** Coverage is a system signal under test; it must not also define relevance labels.
+
+### D17 — Dev vs held-out test queries (2026-12-02)
+
+**Decision:** Tune ranking weights on development queries only; report final metrics on held-out test queries.
+
+**Rationale:** Prevent overfitting weights to the evaluation set.
+
+### D1 — Modular package layout (2026-12-02)
+
+**Decision:** Use `preprocessing/`, `ranking/`, `evaluation/`, `app/`, `common/`, `data/`.
+
+### D2 — Shared TypedDict + `search()` contract (2026-12-02)
+
+**Decision:** Canonical API in `common/interfaces.py`.
+
+### D3 — Keep large data out of git (2026-12-02)
+
+**Decision:** Local `data/raw` and `data/processed` only; ignore large artifacts. Exception: committed `data/sample/`.
+
+### D4 — Minimal dependency set (2026-12-02)
+
+**Decision:** pandas, numpy, rank-bm25, streamlit, matplotlib.
+
+### D5 — Dual-AI project memory files (2026-12-02)
+
+**Decision:** Maintain `AGENTS.md`, `docs/PROJECT_STATUS.md`, `docs/DECISIONS.md`.
+
+### D6 — Ingredient-aware score shape (provisional, 2026-12-02)
+
+**Decision (still draft until Ethan implements):**  
+`score = coverage_weight * coverage - missing_penalty * missing_count`  
+Tune weights on **dev** only.
+
+### D7 — Placeholder-first foundation (2026-12-02)
+
+**Decision:** Ship stubs before algorithms so teammates can work in parallel.
+
+## Unresolved questions
+
+- Exact human-judgment protocol (binary vs graded; how many judges per query)?
+- How many dev vs test queries can the team label before Dec 8?
+- BM25 document fields once ingredient-only queries are fixed (ingredients-only vs name+ingredients)?
+- Final default `coverage_weight` / `missing_penalty` after dev tuning?
+- Full ~231k recipes vs sampled subset for indexing speed?
+
+## Rejected / deferred
+
+- Free-text search in MVP — deferred (D15)
+- Coverage-threshold pseudo-labels as primary IR ground truth — rejected (D16)
+- Extra frameworks / major restructuring — deferred
+- Pinning dependency versions — deferred until nearer submission if needed

@@ -13,6 +13,10 @@ data/processed/*
 *.tar.gz
 *.gz
 
+# Keep the tiny committed sample corpus (overrides *.jsonl)
+!data/sample/
+!data/sample/**
+
 # Virtual environments
 .venv/
 venv/

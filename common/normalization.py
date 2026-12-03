@@ -1,0 +1,62 @@
+"""
+Shared ingredient normalization and pantry-staple rules.
+
+Andrew's preprocessing and Ethan's rankers should all use these helpers so
+BM25 and ingredient-aware methods stay comparable.
+"""
+
+from __future__ import annotations
+
+import re
+
+# Common pantry staples often ignored when counting "missing" ingredients.
+# Keep this list small and shared; extend only with team agreement.
+PANTRY_STAPLES: frozenset[str] = frozenset(
+    {
+        "salt",
+        "pepper",
+        "black pepper",
+        "water",
+        "oil",
+        "olive oil",
+        "vegetable oil",
+        "sugar",
+        "butter",
+        "flour",
+        "garlic powder",
+        "onion powder",
+    }
+)
+
+_WHITESPACE_RE = re.compile(r"\s+")
+_NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]")
+
+
+def normalize_ingredient(ingredient: str) -> str:
+    """
+    Normalize one ingredient string for matching.
+
+    Rules (MVP):
+    - lowercase
+    - strip punctuation
+    - collapse whitespace
+    """
+    text = ingredient.strip().lower()
+    text = _NON_ALNUM_RE.sub(" ", text)
+    text = _WHITESPACE_RE.sub(" ", text).strip()
+    return text
+
+
+def normalize_ingredients(ingredients: list[str]) -> list[str]:
+    """Normalize a list and drop empty strings."""
+    return [item for item in (normalize_ingredient(x) for x in ingredients) if item]
+
+
+def is_pantry_staple(ingredient: str) -> bool:
+    """Return True if the (normalized) ingredient is a shared pantry staple."""
+    return normalize_ingredient(ingredient) in PANTRY_STAPLES
+
+
+def non_staple_ingredients(ingredients: list[str]) -> list[str]:
+    """Return normalized ingredients excluding shared pantry staples."""
+    return [item for item in normalize_ingredients(ingredients) if item not in PANTRY_STAPLES]

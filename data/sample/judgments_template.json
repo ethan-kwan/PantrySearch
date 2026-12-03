@@ -1,0 +1,10 @@
+[
+  {
+    "query_id": "dev_001",
+    "recipe_id": "sample_001",
+    "relevant": 1,
+    "judge": "NAME",
+    "split": "dev",
+    "notes": "Binary relevance example. Copy this file to judgments_dev.json / judgments_test.json when labeling."
+  }
+]

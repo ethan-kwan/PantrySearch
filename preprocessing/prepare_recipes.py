@@ -1,10 +1,12 @@
 """
-Load and preprocess Food.com recipe data into the shared Recipe format.
+Load and preprocess Food.com recipe data into the shared Recipe JSONL format.
+
+Owner: Andrew
 
 Responsibilities:
 - Read raw CSVs from ``data/raw/``
-- Clean and normalize ingredient strings
-- Export processed recipes to ``data/processed/``
+- Clean and normalize ingredients via ``common.normalization``
+- Export ``data/processed/recipes.jsonl`` (one Recipe JSON object per line)
 """
 
 from __future__ import annotations
@@ -13,24 +15,27 @@ from pathlib import Path
 from typing import Optional
 
 from common.interfaces import Recipe
+from common.normalization import normalize_ingredient as shared_normalize_ingredient
 
 RAW_DIR = Path("data/raw")
-PROCESSED_DIR = Path("data/processed")
+PROCESSED_PATH = Path("data/processed/recipes.jsonl")
 
 
 def load_raw_recipes(raw_path: Optional[Path] = None) -> list[Recipe]:
     """Load recipes from the raw Food.com CSV into Recipe dictionaries."""
-    raise NotImplementedError("TODO: load and parse RAW_recipes.csv")
+    raise NotImplementedError("TODO (Andrew): load and parse RAW_recipes.csv")
 
 
 def normalize_ingredient(ingredient: str) -> str:
-    """Normalize a single ingredient string (lowercase, strip units/noise)."""
-    raise NotImplementedError("TODO: implement ingredient normalization")
+    """Normalize using the shared project rules."""
+    return shared_normalize_ingredient(ingredient)
 
 
 def prepare_recipes(
     raw_path: Optional[Path] = None,
     output_path: Optional[Path] = None,
 ) -> list[Recipe]:
-    """Run the full preprocessing pipeline and write processed recipes to disk."""
-    raise NotImplementedError("TODO: clean recipes and save to data/processed/")
+    """Run preprocessing and write ``data/processed/recipes.jsonl``."""
+    raise NotImplementedError(
+        "TODO (Andrew): clean recipes and save JSONL to data/processed/recipes.jsonl"
+    )
