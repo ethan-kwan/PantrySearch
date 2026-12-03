@@ -31,6 +31,7 @@ Status reflects **actual repository contents**, not planned features.
 - `common.interfaces.search` dispatcher
 - `tests/test_pantry_fit.py` (zero-missing ⇒ 100% coverage)
 - Temporary `app/dev_ranker_demo.py` for interactive sample-corpus ranking
+- `app/path_setup.py` so Streamlit can `import common` (demo uses it; Momo’s app not modified yet)
 - Course context docs
 
 ## What is partially implemented

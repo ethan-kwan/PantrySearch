@@ -46,11 +46,27 @@ source .venv/bin/activate   # macOS / Linux
 pip install -r requirements.txt
 ```
 
-Run the Streamlit app (once implemented):
+### Streamlit (local ranking demo)
+
+Streamlit adds the `app/` folder to `sys.path`, not the repo root, so project
+imports (`common`, `ranking`, …) need the root on the path. The temporary
+ranking demo handles this automatically via `app/path_setup.py`.
+
+From the **repository root**, with the venv activated:
 
 ```bash
-streamlit run app/streamlit_app.py
+cd info376
+source .venv/bin/activate
+streamlit run app/dev_ranker_demo.py
 ```
+
+Then open the Local URL Streamlit prints (usually http://localhost:8501).
+
+**Official frontend:** `app/streamlit_app.py` (Momo). It will hit the same
+`ModuleNotFoundError: No module named 'common'` once it imports project packages,
+unless it also calls `path_setup.ensure_repo_root()` (or you launch with
+`PYTHONPATH=. streamlit run app/streamlit_app.py`). Do not change Momo’s app
+without coordinating with her; prefer sharing `app/path_setup.py`.
 
 ## Folder Structure
 
