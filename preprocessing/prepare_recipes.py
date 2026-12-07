@@ -32,8 +32,10 @@ def load_raw_recipes(raw_path: Optional[Path] = None) -> list[Recipe]:
                 ingredients = list(dict.fromkeys(ingredients))
                 steps = ast.literal_eval(row["steps"])
                 tags = ast.literal_eval(row["tags"])
-                instructions = "\n".join(steps).strip()
-                name = " ".join(row["name"].split())
+                instructions = "\n".join(
+                    f"{i + 1}. {step.strip()}" for i, step in enumerate(steps)
+                )
+                name = " ".join(row["name"].split()).title()
                 recipe_id = row["id"].strip()
                 try:
                     minutes = int(row["minutes"])
