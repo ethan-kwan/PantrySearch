@@ -1,52 +1,708 @@
-"""
-Streamlit interface for PantrySearch.
-
-Responsibilities:
-- Let users enter available pantry ingredients
-- Call the shared ``common.interfaces.search`` entry point
-- Display ranked recipes for BM25 and/or ingredient-aware ranking
-"""
-
-from __future__ import annotations
 
 import streamlit as st
+import json
+from pathlib import Path
 
-from common.interfaces import SearchQuery, search
+st.set_page_config(
+    page_title="PantryPal",
+    page_icon="🥕",
+    layout="wide"
+)
+
+# ==================== STYLING ====================
+
+st.markdown("""
+<style>
+
+.stApp {
+    background: #f3f2e8;
+    color: #193d30;
+}
+
+.block-container {
+    max-width: 1400px;
+    padding: 3rem 2rem;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+.stApp, .stApp p, .stApp label {
+    color: #193d30;
+}
+
+/* Left introduction */
+
+.intro {
+    padding: 24px 0;
+}
+
+.eyebrow {
+    color: #b85d43;
+    letter-spacing: 3px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.intro h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 5vw, 76px);
+    line-height: 1.04;
+    color: #193d30;
+    letter-spacing: -2px;
+    margin: 20px 0;
+}
+
+.intro p {
+    font-size: 21px;
+    color: #71796f;
+    line-height: 1.7;
+    max-width: 440px;
+}
+
+/* Green header */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            circle at 2px 2px,
+            #ffffff20 1.5px,
+            transparent 2px
+        ) 0 0 / 24px 24px,
+        linear-gradient(120deg, #194535, #32664f);
+    padding: 42px 28px;
+    border-radius: 25px 25px 0 0;
+    min-height: 175px;
+}
+
+.hero h2 {
+    font-family: Georgia, serif;
+    color: white;
+    font-size: 32px;
+    position: relative;
+    z-index: 1;
+    margin: 15px 0;
+}
+
+.hero .eyebrow {
+    color: #d3e3a5;
+}
+
+.tomato {
+    position: absolute;
+    right: 12px;
+    top: 15px;
+    width: 145px;
+    opacity: .85;
+}
+
+/* Main panel */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #fffefa;
+    border: 1px solid #dedfd5;
+    border-radius: 24px;
+}
+
+/* Shared control dimensions */
+
+:root {
+    --control-height: 65px;
+    --control-radius: 15px;
+    --control-gap: 10px;
+}
+
+/* Section headings */
+
+.section-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: #193d30;
+    margin: 0;
+    padding-bottom: 12px;
+    line-height: 1.4;
+}
+
+.section-spacer {
+    height: 24px;
+}
+
+/* Equal section widths and spacing */
+
+.st-key-ingredients_section,
+.st-key-ranking_section {
+    width: 100% !important;
+    max-width: none !important;
+    align-self: stretch !important;
+    gap: 8px !important;
+}
+
+.st-key-ingredients_section [data-testid="stVerticalBlock"],
+.st-key-ranking_section [data-testid="stVerticalBlock"] {
+    width: 100% !important;
+    max-width: none !important;
+    gap: 8px !important;
+}
+
+/* Ingredient search bar */
+
+.st-key-ingredients_section [data-testid="stElementContainer"],
+.st-key-ingredients_section [data-testid="stTextInput"],
+.st-key-ingredients_section [data-testid="stTextInput"] > div {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+.stTextInput [data-baseweb="input"] {
+    width: 100% !important;
+    max-width: none !important;
+    height: var(--control-height) !important;
+    min-height: var(--control-height) !important;
+    max-height: var(--control-height) !important;
+    background: #ffffff !important;
+    border: 1px solid #c8d1c7 !important;
+    border-radius: var(--control-radius) !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+}
+
+.stTextInput [data-baseweb="input"]:focus-within {
+    border-color: #527661 !important;
+}
+
+.stTextInput input {
+    width: 100% !important;
+    height: 100% !important;
+    font-size: 17px !important;
+    color: #193d30 !important;
+    padding: 0 16px !important;
+    box-sizing: border-box !important;
+}
+
+/* Priority buttons: full-width row */
+
+.st-key-ranking_section [data-testid="stHorizontalBlock"] {
+    display: grid !important;
+    grid-template-columns:
+        minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: var(--control-gap) !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-items: stretch !important;
+}
+
+/* Equal-width priority columns */
+
+.st-key-ranking_section [data-testid="stColumn"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Expand all button wrappers */
+
+.st-key-ranking_section [data-testid="stElementContainer"],
+.st-key-ranking_section [data-testid="stButton"],
+.st-key-ingredient_aware,
+.st-key-keyword_matching {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+}
+
+/* Priority button sizing */
+
+.st-key-ranking_section button {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+
+    height: var(--control-height) !important;
+    min-height: var(--control-height) !important;
+    max-height: var(--control-height) !important;
+
+    border-radius: var(--control-radius) !important;
+    border: 1px solid #d8dcd2 !important;
+
+    background: #fffefa !important;
+    color: #193d30 !important;
+
+    padding: 0 10px !important;
+    margin: 0 !important;
+
+    box-sizing: border-box !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Priority button text */
+
+.st-key-ranking_section button * {
+    color: #193d30 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+}
+
+/* Selected priority button */
+
+.st-key-ranking_section button[kind="primary"],
+.st-key-ranking_section button[data-testid="stBaseButton-primary"] {
+    background: #eff4e9 !important;
+    border: 1px solid #527661 !important;
+    box-shadow: inset 4px 0 #d77e5b !important;
+}
+
+/* Priority button hover */
+
+.st-key-ranking_section button:hover {
+    background: #eff4e9 !important;
+    border-color: #527661 !important;
+}
+
+/* Find my recipes button */
+
+.st-key-find_recipes,
+.st-key-find_recipes [data-testid="stButton"] {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+.st-key-find_recipes button {
+    width: 100% !important;
+    min-height: 48px !important;
+    background: #194b38 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+.st-key-find_recipes button * {
+    color: white !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+
+.st-key-find_recipes button:hover {
+    background: #32664f !important;
+}
+
+/* Recipe results */
+
+.stProgress [role="progressbar"] > div {
+    background: #527661 !important;
+}
+
+.recipe-meta {
+    font-size: 14px;
+    color: #71796f;
+    margin-bottom: 12px;
+}
+
+.recipe-tag {
+    display: inline-block;
+    background: #e8ede4;
+    color: #244b37;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-right: 6px;
+    margin-bottom: 8px;
+}
+
+/* Carrot cursor */
+
+.stApp {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 29L12 8Q18 2 24 8Q29 14 22 20Z' fill='%23ef9850' stroke='%23b86b32'/%3E%3Cpath d='M22 8Q18 0 22 1L25 7Q30 0 31 3L27 10' fill='%235b9651'/%3E%3Cpath d='M12 16l5 3M8 23l4 2' stroke='%23b86b32' fill='none'/%3E%3C/svg%3E") 3 29, auto;
+}
+
+</style>
+""", unsafe_allow_html=True)
 
 
-def main() -> None:
-    """Render the PantrySearch UI (placeholder layout)."""
-    st.title("PantrySearch")
-    st.write(
-        "Ingredient-aware recipe search. "
-        "Enter the ingredients you have, then compare ranking methods."
+# ==================== LOAD RECIPE DATA ====================
+
+DATA_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "data"
+    / "sample"
+    / "recipes.jsonl"
+)
+
+
+@st.cache_data
+def load_recipes(file_path, modified_time):
+
+    recipes = []
+
+    with open(file_path, "r", encoding="utf-8") as file:
+
+        for line in file:
+
+            if line.strip():
+
+                recipes.append(json.loads(line))
+
+    return recipes
+
+
+if not DATA_PATH.exists():
+
+    st.error(f"Recipe dataset not found: {DATA_PATH}")
+
+    st.stop()
+
+
+try:
+
+    recipes = load_recipes(
+        str(DATA_PATH),
+        DATA_PATH.stat().st_mtime_ns
     )
 
-    ingredients_text = st.text_area(
-        "Available ingredients (comma-separated)",
-        placeholder="chicken, rice, garlic, onion",
-    )
-    method = st.selectbox("Ranking method", ["ingredient_aware", "bm25"])
-    top_k = st.slider("Number of results", min_value=1, max_value=20, value=5)
+except (OSError, json.JSONDecodeError) as error:
 
-    if st.button("Search"):
-        ingredients = [item.strip() for item in ingredients_text.split(",") if item.strip()]
-        query: SearchQuery = {"ingredients": ingredients, "text": None}
-        # Placeholder: ranking teammates will implement search() later.
-        try:
-            results = search(query=query, method=method, top_k=top_k)
-        except NotImplementedError as exc:
-            st.warning(str(exc))
-            return
+    st.error(f"Could not load recipe data: {error}")
 
-        for rank, result in enumerate(results, start=1):
-            st.subheader(f"{rank}. {result['name']}")
-            st.write(
-                f"Score: {result['score']:.3f} | "
-                f"Coverage: {result['coverage']:.3f} | "
-                f"Missing: {len(result['missing_ingredients'])}"
+    st.stop()
+
+
+# ==================== INGREDIENT NORMALIZATION ====================
+
+def normalize_ingredient(ingredient):
+
+    ingredient = ingredient.strip().lower()
+
+    aliases = {
+        "tomatoes": "tomato",
+        "eggs": "egg",
+        "onions": "onion",
+        "carrots": "carrot",
+        "bananas": "banana",
+        "cucumbers": "cucumber",
+        "lemons": "lemon",
+        "scallions": "green onion",
+        "green onions": "green onion",
+        "tortillas": "tortilla",
+        "chickpea": "chickpeas",
+        "lentil": "lentils"
+    }
+
+    return aliases.get(ingredient, ingredient)
+
+
+# ==================== RANKING SELECTION ====================
+
+if "ranking_method" not in st.session_state:
+
+    st.session_state.ranking_method = "Ingredient-aware ranking"
+
+
+def select_ranking(method):
+
+    st.session_state.ranking_method = method
+
+
+# ==================== MAIN LAYOUT ====================
+
+left, right = st.columns([0.8, 1.2], gap="large")
+
+
+# ==================== LEFT PANEL ====================
+
+with left:
+    st.markdown("""
+<div class="intro">
+<div class="eyebrow">YOUR KITCHEN, YOUR MENU</div>
+<h1>What’s in your<br>kitchen?</h1>
+<p>Add what you have on hand. We’ll find recipes that make the most of it.</p>
+</div>
+""", unsafe_allow_html=True)
+
+    st.caption("PANTRYPAL · COOK SMARTER, WASTE LESS")
+# ==================== RIGHT PANEL ====================
+
+with right:
+    with st.container(border=True):
+        st.markdown("""
+<div class="hero">
+<div class="eyebrow">RECIPE MATCHMAKER</div>
+<h2>Let’s make something good.</h2>
+<svg class="tomato" viewBox="0 0 150 150">
+<circle cx="75" cy="75" r="65" fill="none" stroke="#ffffff33"/>
+<circle cx="75" cy="75" r="45" fill="none" stroke="#ffffff22"/>
+<path d="M15 135Q25 80 63 85Q48 130 15 135" fill="#b4cb81"/>
+<circle cx="89" cy="63" r="29" fill="#ed9675"/>
+<path d="M89 37l-13 -8 4 12 -12 5 18 0 8 -10 12 5 -8 -10 2 -9z" fill="#a5bd79"/>
+</svg>
+</div>
+""", unsafe_allow_html=True)
+
+        st.markdown(
+            '<div class="section-spacer"></div>',
+            unsafe_allow_html=True
+        )
+
+        # Your ingredients
+
+        with st.container(key="ingredients_section"):
+
+            st.markdown(
+                '<div class="section-heading">'
+                '1　Your ingredients</div>',
+                unsafe_allow_html=True
             )
 
+            ingredients = st.text_input(
+                "Your ingredients",
+                placeholder="e.g. tomatoes, pasta, garlic, basil",
+                label_visibility="collapsed",
+                key="ingredient_query"
+            )
 
-if __name__ == "__main__":
-    main()
+            st.caption(
+                "Separate each ingredient with a comma."
+            )
+
+        # Choose your priority
+
+        with st.container(key="ranking_section"):
+
+            st.markdown(
+                '<div class="section-heading">'
+                '2　Choose your priority</div>',
+                unsafe_allow_html=True
+            )
+
+            col1, col2 = st.columns([1, 1], gap="small")
+
+            with col1:
+
+                st.button(
+                    "Ingredient-aware ranking",
+                    key="ingredient_aware",
+                    use_container_width=True,
+                    type=(
+                        "primary"
+                        if st.session_state.ranking_method
+                        == "Ingredient-aware ranking"
+                        else "secondary"
+                    ),
+                    on_click=select_ranking,
+                    args=("Ingredient-aware ranking",)
+                )
+
+            with col2:
+
+                st.button(
+                    "Keyword matching",
+                    key="keyword_matching",
+                    use_container_width=True,
+                    type=(
+                        "primary"
+                        if st.session_state.ranking_method
+                        == "Keyword matching"
+                        else "secondary"
+                    ),
+                    on_click=select_ranking,
+                    args=("Keyword matching",)
+                )
+
+        method = st.session_state.ranking_method
+
+        # Find my recipes
+
+        if st.button(
+            "Find my recipes　 →",
+            key="find_recipes",
+            type="primary",
+            use_container_width=True
+        ):
+
+            selected = [
+                normalize_ingredient(ingredient)
+                for ingredient in ingredients.split(",")
+                if ingredient.strip()
+            ]
+
+            st.session_state.search = (selected, method)
+
+
+# ==================== RECIPE SEARCH ====================
+
+if "search" in st.session_state:
+
+    selected, method = st.session_state.search
+
+    available = set(selected)
+
+    results = []
+
+    for recipe in recipes:
+
+        required = {
+            normalize_ingredient(ingredient)
+            for ingredient in recipe["ingredients"]
+            if ingredient.strip()
+        }
+
+        if not required:
+
+            continue
+
+        matched = required & available
+
+        missing = required - available
+
+        coverage = len(matched) / len(required)
+
+        if matched:
+
+            results.append({
+                "recipe": recipe,
+                "matched": matched,
+                "missing": missing,
+                "coverage": coverage
+            })
+
+    # Sort according to selected ranking method
+
+    if method == "Ingredient-aware ranking":
+
+        results.sort(
+            key=lambda result: (
+                result["coverage"],
+                -len(result["missing"])
+            ),
+            reverse=True
+        )
+
+    else:
+
+        results.sort(
+            key=lambda result: len(result["matched"]),
+            reverse=True
+        )
+
+
+    # ==================== DISPLAY RESULTS ====================
+
+    st.divider()
+
+    st.subheader("Recipes for you")
+
+    st.caption(
+        f"{len(results)} matching recipes "
+        f"· {method}"
+    )
+
+    if not available:
+
+        st.warning("Add some ingredients first.")
+
+    elif not results:
+
+        st.info(
+            "No matching recipes. Try another ingredient."
+        )
+
+    else:
+
+        for result in results:
+
+            recipe = result["recipe"]
+
+            matched = result["matched"]
+
+            missing = result["missing"]
+
+            coverage = result["coverage"]
+
+            with st.container(border=True):
+
+                # Recipe name
+
+                st.subheader(recipe["name"])
+
+                # Cooking time
+
+                st.caption(
+                    f"🕒 {recipe.get('minutes', 'Unknown')} minutes"
+                )
+
+                # Recipe tags
+
+                tags = recipe.get("tags", [])
+
+                if tags:
+
+                    st.caption(" · ".join(tags))
+
+                # Ingredient match percentage
+
+                st.write(
+                    f"**{coverage:.0%} ingredient match**"
+                )
+
+                st.progress(coverage)
+
+                # Matched and missing ingredients
+
+                match_col, missing_col = st.columns(2)
+
+                with match_col:
+
+                    st.markdown("**✓ You have**")
+
+                    if matched:
+
+                        for ingredient in sorted(matched):
+
+                            st.write(f"✓ {ingredient}")
+
+                    else:
+
+                        st.write("None")
+
+                with missing_col:
+
+                    st.markdown("**Missing ingredients**")
+
+                    if missing:
+
+                        for ingredient in sorted(missing):
+
+                            st.write(f"• {ingredient}")
+
+                    else:
+
+                        st.success("You have everything!")
+
+                # Cooking instructions
+
+                with st.expander("View cooking instructions"):
+
+                    st.write(
+                        recipe.get(
+                            "instructions",
+                            "No instructions available."
+                        )
+                    )
+
+                    st.markdown("**Full ingredient list**")
+
+                    for ingredient in recipe["ingredients"]:
+
+                        st.write(f"• {ingredient}")
