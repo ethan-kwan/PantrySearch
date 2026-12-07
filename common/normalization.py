@@ -37,6 +37,22 @@ PANTRY_STAPLES: frozenset[str] = frozenset(
 _WHITESPACE_RE = re.compile(r"\s+")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]")
 
+# Light alias map (from Momo's frontend work); keep shared so rankers + UI agree.
+INGREDIENT_ALIASES: dict[str, str] = {
+    "tomatoes": "tomato",
+    "eggs": "egg",
+    "onions": "onion",
+    "carrots": "carrot",
+    "bananas": "banana",
+    "cucumbers": "cucumber",
+    "lemons": "lemon",
+    "scallions": "green onion",
+    "green onions": "green onion",
+    "tortillas": "tortilla",
+    "chickpea": "chickpeas",
+    "lentil": "lentils",
+}
+
 
 def normalize_ingredient(ingredient: str) -> str:
     """
@@ -46,11 +62,12 @@ def normalize_ingredient(ingredient: str) -> str:
     - lowercase
     - strip punctuation
     - collapse whitespace
+    - apply shared aliases (plurals / simple synonyms)
     """
     text = ingredient.strip().lower()
     text = _NON_ALNUM_RE.sub(" ", text)
     text = _WHITESPACE_RE.sub(" ", text).strip()
-    return text
+    return INGREDIENT_ALIASES.get(text, text)
 
 
 def normalize_ingredients(ingredients: list[str]) -> list[str]:

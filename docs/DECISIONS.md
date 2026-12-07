@@ -57,6 +57,12 @@ Display rules (demo only): Matched (count) and Missing (count) as comma-separate
 
 **Rationale:** Let Ethan validate rankers without blocking or rewriting the official frontend. Streamlit puts `app/` on `sys.path`, so `path_setup.ensure_repo_root()` is required for `import common`.
 
+### D24 — Main integration of ranking + PantryPal (2026-12-07)
+
+**Decision:** Merge `feature/ranking` then `frontend` into `main`. Keep Momo’s PantryPal `streamlit_app.py` design; replace inline ranking/normalization with `common.interfaces.search` and shared pantry-fit. Map UI “Keyword matching” → BM25 and “Ingredient-aware ranking” → ingredient-aware. Fold frontend plural aliases into `common.normalization`.
+
+**Rationale:** One working E2E demo on sample data for the Dec 8 presentation without overwriting UI design or forking ranking logic.
+
 ### D8 — Team responsibilities (2026-12-02)
 
 **Decision:** Ethan — ranking, evaluation, `search()` integration. Andrew — dataset/preprocessing. Momo — Streamlit. Issy — LaTeX report/presentation. Everyone — human judgments and testing.

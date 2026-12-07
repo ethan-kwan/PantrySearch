@@ -1,12 +1,27 @@
+"""
+PantryPal Streamlit UI (Momo) wired to the shared PantrySearch ranking backend.
+
+Preserves the PantryPal layout/styling. Ranking and pantry-fit come from
+``common.interfaces.search`` / ``common.pantry_fit``.
+"""
+
+from __future__ import annotations
+
+from path_setup import ensure_repo_root
+
+ensure_repo_root()
 
 import streamlit as st
-import json
-from pathlib import Path
+
+from common.interfaces import SearchQuery, search
+from common.io import SAMPLE_RECIPES_PATH, load_processed_recipes
+from common.normalization import PANTRY_STAPLES
+from common.pantry_fit import normalized_unique_ingredients
 
 st.set_page_config(
     page_title="PantryPal",
     page_icon="🥕",
-    layout="wide"
+    layout="wide",
 )
 
 # ==================== STYLING ====================
@@ -327,94 +342,57 @@ cursor: auto !important;
 </style>
 """, unsafe_allow_html=True)
 
-
 # ==================== LOAD RECIPE DATA ====================
 
-DATA_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "data"
-    / "sample"
-    / "recipes.jsonl"
-)
-
-
 @st.cache_data
-def load_recipes(file_path, modified_time):
-
-    recipes = []
-
-    with open(file_path, "r", encoding="utf-8") as file:
-
-        for line in file:
-
-            if line.strip():
-
-                recipes.append(json.loads(line))
-
-    return recipes
+def _load_sample_recipes(_mtime_ns: int):
+    return load_processed_recipes(SAMPLE_RECIPES_PATH)
 
 
-if not DATA_PATH.exists():
-
-    st.error(f"Recipe dataset not found: {DATA_PATH}")
-
+if not SAMPLE_RECIPES_PATH.exists():
+    st.error(f"Recipe dataset not found: {SAMPLE_RECIPES_PATH}")
     st.stop()
-
 
 try:
-
-    recipes = load_recipes(
-        str(DATA_PATH),
-        DATA_PATH.stat().st_mtime_ns
-    )
-
-except (OSError, json.JSONDecodeError) as error:
-
+    recipes = _load_sample_recipes(SAMPLE_RECIPES_PATH.stat().st_mtime_ns)
+except (OSError, ValueError) as error:
     st.error(f"Could not load recipe data: {error}")
-
     st.stop()
 
+recipes_by_id = {str(recipe["recipe_id"]): recipe for recipe in recipes}
 
-# ==================== INGREDIENT NORMALIZATION ====================
-
-def normalize_ingredient(ingredient):
-
-    ingredient = ingredient.strip().lower()
-
-    aliases = {
-        "tomatoes": "tomato",
-        "eggs": "egg",
-        "onions": "onion",
-        "carrots": "carrot",
-        "bananas": "banana",
-        "cucumbers": "cucumber",
-        "lemons": "lemon",
-        "scallions": "green onion",
-        "green onions": "green onion",
-        "tortillas": "tortilla",
-        "chickpea": "chickpeas",
-        "lentil": "lentils"
-    }
-
-    return aliases.get(ingredient, ingredient)
-
+METHOD_LABEL_TO_BACKEND = {
+    "Ingredient-aware ranking": "ingredient_aware",
+    "Keyword matching": "bm25",
+}
 
 # ==================== RANKING SELECTION ====================
 
 if "ranking_method" not in st.session_state:
-
     st.session_state.ranking_method = "Ingredient-aware ranking"
 
 
-def select_ranking(method):
-
+def select_ranking(method: str) -> None:
     st.session_state.ranking_method = method
+
+
+def display_matched_ingredients(result, recipe) -> list[str]:
+    """Explicit pantry hits plus assumed staples (*), aligned with backend coverage."""
+    explicit = set(result["matched_ingredients"])
+    missing = set(result["missing_ingredients"])
+    terms = normalized_unique_ingredients(list(recipe.get("ingredients", [])))
+    labels: list[str] = [ing for ing in terms if ing in explicit]
+    for ing in terms:
+        if ing in explicit or ing in missing:
+            continue
+        if ing in PANTRY_STAPLES:
+            labels.append(f"{ing}*")
+    return labels
 
 
 # ==================== MAIN LAYOUT ====================
 
 left, right = st.columns([0.8, 1.2], gap="large")
-
 
 # ==================== LEFT PANEL ====================
 
@@ -428,6 +406,7 @@ with left:
 """, unsafe_allow_html=True)
 
     st.caption("PANTRYPAL · COOK SMARTER, WASTE LESS")
+
 # ==================== RIGHT PANEL ====================
 
 with right:
@@ -448,44 +427,35 @@ with right:
 
         st.markdown(
             '<div class="section-spacer"></div>',
-            unsafe_allow_html=True
+            unsafe_allow_html=True,
         )
 
-        # Your ingredients
-
         with st.container(key="ingredients_section"):
-
             st.markdown(
                 '<div class="section-heading">'
                 '1　Your ingredients</div>',
-                unsafe_allow_html=True
+                unsafe_allow_html=True,
             )
 
             ingredients = st.text_input(
                 "Your ingredients",
                 placeholder="e.g. tomatoes, pasta, garlic, basil",
                 label_visibility="collapsed",
-                key="ingredient_query"
+                key="ingredient_query",
             )
 
-            st.caption(
-                "Separate each ingredient with a comma."
-            )
-
-        # Choose your priority
+            st.caption("Separate each ingredient with a comma.")
 
         with st.container(key="ranking_section"):
-
             st.markdown(
                 '<div class="section-heading">'
                 '2　Choose your priority</div>',
-                unsafe_allow_html=True
+                unsafe_allow_html=True,
             )
 
             col1, col2 = st.columns([1, 1], gap="small")
 
             with col1:
-
                 st.button(
                     "Ingredient-aware ranking",
                     key="ingredient_aware",
@@ -497,11 +467,10 @@ with right:
                         else "secondary"
                     ),
                     on_click=select_ranking,
-                    args=("Ingredient-aware ranking",)
+                    args=("Ingredient-aware ranking",),
                 )
 
             with col2:
-
                 st.button(
                     "Keyword matching",
                     key="keyword_matching",
@@ -513,192 +482,102 @@ with right:
                         else "secondary"
                     ),
                     on_click=select_ranking,
-                    args=("Keyword matching",)
+                    args=("Keyword matching",),
                 )
 
-        method = st.session_state.ranking_method
-
-        # Find my recipes
+        method_label = st.session_state.ranking_method
 
         if st.button(
             "Find my recipes　 →",
             key="find_recipes",
             type="primary",
-            use_container_width=True
+            use_container_width=True,
         ):
-
             selected = [
-                normalize_ingredient(ingredient)
-                for ingredient in ingredients.split(",")
-                if ingredient.strip()
+                item.strip()
+                for item in ingredients.split(",")
+                if item.strip()
             ]
+            st.session_state.search = (selected, method_label)
 
-            st.session_state.search = (selected, method)
 
-
-# ==================== RECIPE SEARCH ====================
+# ==================== RECIPE SEARCH (shared backend) ====================
 
 if "search" in st.session_state:
-
-    selected, method = st.session_state.search
-
-    available = set(selected)
-
-    results = []
-
-    for recipe in recipes:
-
-        required = {
-            normalize_ingredient(ingredient)
-            for ingredient in recipe["ingredients"]
-            if ingredient.strip()
-        }
-
-        if not required:
-
-            continue
-
-        matched = required & available
-
-        missing = required - available
-
-        coverage = len(matched) / len(required)
-
-        if matched:
-
-            results.append({
-                "recipe": recipe,
-                "matched": matched,
-                "missing": missing,
-                "coverage": coverage
-            })
-
-    # Sort according to selected ranking method
-
-    if method == "Ingredient-aware ranking":
-
-        results.sort(
-            key=lambda result: (
-                result["coverage"],
-                -len(result["missing"])
-            ),
-            reverse=True
-        )
-
-    else:
-
-        results.sort(
-            key=lambda result: len(result["matched"]),
-            reverse=True
-        )
-
-
-    # ==================== DISPLAY RESULTS ====================
+    selected, method_label = st.session_state.search
+    backend_method = METHOD_LABEL_TO_BACKEND.get(method_label, "ingredient_aware")
 
     st.divider()
-
     st.subheader("Recipes for you")
-
     st.caption(
-        f"{len(results)} matching recipes "
-        f"· {method}"
+        f"{method_label} · sample corpus ({len(recipes)} recipes) · "
+        "* = assumed pantry staple"
     )
 
-    if not available:
-
+    if not selected:
         st.warning("Add some ingredients first.")
-
-    elif not results:
-
-        st.info(
-            "No matching recipes. Try another ingredient."
+    else:
+        query: SearchQuery = {"ingredients": selected, "text": None}
+        results = search(
+            query=query,
+            method=backend_method,  # type: ignore[arg-type]
+            top_k=20,
+            recipes=recipes,
         )
 
-    else:
+        st.caption(f"{len(results)} matching recipes")
 
-        for result in results:
+        if not results:
+            st.info("No matching recipes. Try another ingredient.")
+        else:
+            for result in results:
+                recipe = recipes_by_id.get(str(result["recipe_id"]))
+                if recipe is None:
+                    continue
 
-            recipe = result["recipe"]
+                matched_display = display_matched_ingredients(result, recipe)
+                missing = result["missing_ingredients"]
+                coverage = result["coverage"]
 
-            matched = result["matched"]
-
-            missing = result["missing"]
-
-            coverage = result["coverage"]
-
-            with st.container(border=True):
-
-                # Recipe name
-
-                st.subheader(recipe["name"])
-
-                # Cooking time
-
-                st.caption(
-                    f"🕒 {recipe.get('minutes', 'Unknown')} minutes"
-                )
-
-                # Recipe tags
-
-                tags = recipe.get("tags", [])
-
-                if tags:
-
-                    st.caption(" · ".join(tags))
-
-                # Ingredient match percentage
-
-                st.write(
-                    f"**{coverage:.0%} ingredient match**"
-                )
-
-                st.progress(coverage)
-
-                # Matched and missing ingredients
-
-                match_col, missing_col = st.columns(2)
-
-                with match_col:
-
-                    st.markdown("**✓ You have**")
-
-                    if matched:
-
-                        for ingredient in sorted(matched):
-
-                            st.write(f"✓ {ingredient}")
-
-                    else:
-
-                        st.write("None")
-
-                with missing_col:
-
-                    st.markdown("**Missing ingredients**")
-
-                    if missing:
-
-                        for ingredient in sorted(missing):
-
-                            st.write(f"• {ingredient}")
-
-                    else:
-
-                        st.success("You have everything!")
-
-                # Cooking instructions
-
-                with st.expander("View cooking instructions"):
-
-                    st.write(
-                        recipe.get(
-                            "instructions",
-                            "No instructions available."
-                        )
+                with st.container(border=True):
+                    st.subheader(result["name"])
+                    st.caption(
+                        f"🕒 {recipe.get('minutes', 'Unknown')} minutes"
+                        f" · score {result['score']:.4f}"
                     )
 
-                    st.markdown("**Full ingredient list**")
+                    tags = recipe.get("tags", [])
+                    if tags:
+                        st.caption(" · ".join(tags))
 
-                    for ingredient in recipe["ingredients"]:
+                    st.write(f"**{coverage:.0%} ingredient match**")
+                    st.progress(min(max(coverage, 0.0), 1.0))
 
-                        st.write(f"• {ingredient}")
+                    match_col, missing_col = st.columns(2)
+
+                    with match_col:
+                        st.markdown("**✓ You have**")
+                        if matched_display:
+                            for ingredient in matched_display:
+                                st.write(f"✓ {ingredient}")
+                        else:
+                            st.write("None")
+
+                    with missing_col:
+                        st.markdown("**Missing ingredients**")
+                        if missing:
+                            for ingredient in missing:
+                                st.write(f"• {ingredient}")
+                        else:
+                            st.success("You have everything!")
+
+                    with st.expander("View cooking instructions"):
+                        st.write(
+                            recipe.get(
+                                "instructions",
+                                "No instructions available.",
+                            )
+                        )
+                        st.markdown("**Full ingredient list**")
+                        for ingredient in recipe["ingredients"]:
+                            st.write(f"• {ingredient}")

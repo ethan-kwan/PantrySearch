@@ -1,26 +1,26 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-02 (end of ranking implementation session)
+Last updated: 2026-12-07 (ranking + PantryPal UI integrated on main)
 
 Status reflects **actual repository contents**, not planned features.
 
 ## Summary
 
-`feature/ranking` now has a working BM25 baseline, ingredient-aware ranker, shared pantry-fit helpers, unified `search()`, sample-corpus Streamlit **dev demo**, and course-context docs. Official frontend (`app/streamlit_app.py`) is unchanged for Momo. Evaluation metrics, Food.com preprocessing, and human judgments are **not** started.
+`main` now includes the ranking backend **and** Momo’s PantryPal Streamlit design, wired to `common.interfaces.search` on the sample corpus. Evaluation metrics, Food.com preprocessing, and human judgments are **not** started.
 
 Synthetic / manual ranking checks are for integration only — **not** claims that either method is better.
 
 ## Branch tip (this session)
 
-Remote/local `feature/ranking` includes ranking work through demo UI polish. See git log on the branch for commits from course context → BM25 → ingredient-aware/`search()` → demo path fix → demo display.
+`main` fast-forwarded from `feature/ranking`, merged `frontend` (kept PantryPal UI), then integration commit wiring shared backend.
 
 ## Team responsibilities
 
 | Person | Ownership | Code status |
 |--------|-----------|-------------|
-| Ethan | BM25, ingredient-aware, evaluation, `search()` | Rankers + `search()` + demo done on `feature/ranking`; metrics not started |
+| Ethan | BM25, ingredient-aware, evaluation, `search()` | Rankers + `search()` integrated into PantryPal on `main`; metrics not started |
 | Andrew | Food.com + preprocessing → `recipes.jsonl` | Stub; exact-match / alias note documented |
-| Momo | Streamlit frontend | Official shell unchanged; can reuse `search()` + `path_setup` later |
+| Momo | Streamlit frontend | PantryPal design on `main`, backend-wired; aliases folded into `common.normalization` |
 | Issy | LaTeX report + presentation | Not in repo yet |
 | Everyone | Human judgments + testing | Query templates in `data/sample/` |
 
@@ -32,7 +32,9 @@ Remote/local `feature/ranking` includes ranking work through demo UI polish. See
 - Shared `common/pantry_fit.py` (staple-aware coverage; zero-missing ⇒ 100%)
 - `common.interfaces.search` dispatcher
 - `tests/test_pantry_fit.py`
-- `app/dev_ranker_demo.py` + `app/path_setup.py` (interactive sample demo)
+- `app/dev_ranker_demo.py` + `app/path_setup.py` (Ethan ranking demo)
+- `app/streamlit_app.py` PantryPal UI calling shared `search()` (BM25 + ingredient-aware)
+- Light plural/synonym aliases in `common.normalization` (from Momo’s frontend)
 - `docs/COURSE_CONTEXT.md` and decision log updates
 
 ## Manual ingredient-aware tests (2026-12-02, sample corpus)
@@ -50,7 +52,6 @@ Also checked: empty/unknown queries → `[]`; demo matched/missing display count
 
 ## What is partially implemented
 
-- Official Streamlit app (`app/streamlit_app.py`) — placeholder only
 - Evaluation metric stubs in `evaluation/metrics.py`
 - Preprocessing stubs for Andrew
 
@@ -71,10 +72,10 @@ Also checked: empty/unknown queries → `[]`; demo matched/missing display count
 - Streamlit may not hot-reload without Watchdog — restart demo after code changes
 - Dev demo is temporary; not the product UI
 
-## Next steps (next session)
+## Next steps
 
-1. Review BM25 behavior vs ingredient-aware on sample (and any new queries)
-2. Begin evaluation metrics: Precision@5, AP, MAP from course formulas
-3. Keep using human judgments for primary IR metrics (no coverage-as-qrels)
-4. Andrew: preprocessing / alias discussion in parallel
-5. Momo: official UI when ready (coordinate on `path_setup`)
+1. Ethan personal E2E test of integrated PantryPal on sample data
+2. Begin evaluation metrics: Precision@5, AP, MAP (after UI sign-off)
+3. Human judgments on dev/test queries
+4. Andrew: Food.com preprocessing when ready
+5. Presentation prep (Dec 8)
