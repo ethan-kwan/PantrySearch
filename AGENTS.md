@@ -76,6 +76,8 @@ Run Python modules from the repo root so `import common` resolves.
 - Average coverage / missing-ingredient count remain secondary descriptive metrics
 - AP uses pooled relevant count `R` from the dual-system judgment sheet; P@k always divides by `k`
 - Export judgments via `evaluation/judgment_export.py` (blind CSV); never invent final-eval labels
+- Formal queries live in `evaluation/queries/` (10 dev / 30 test); rubric in `evaluation/RUBRIC.md`
+- Do not export held-out test rankings until IA weights are finalized on labeled **dev** data
 
 ## Agent workflow
 

@@ -1,0 +1,72 @@
+[
+  {
+    "query_id": "dev_01",
+    "ingredients": ["egg", "spinach", "cheese"],
+    "scenario": "Quick breakfast omelette / scramble",
+    "pantry_size": "small",
+    "notes": "Dev only — weight tuning. Breakfast proteins + greens."
+  },
+  {
+    "query_id": "dev_02",
+    "ingredients": ["pasta", "tomato", "garlic", "olive oil"],
+    "scenario": "Weeknight vegetarian pasta",
+    "pantry_size": "small",
+    "notes": "Dev only — weight tuning. Italian pantry staple meal."
+  },
+  {
+    "query_id": "dev_03",
+    "ingredients": ["chicken breast", "rice", "garlic", "onion", "soy sauce"],
+    "scenario": "Chicken and rice dinner",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Common protein + starch dinner."
+  },
+  {
+    "query_id": "dev_04",
+    "ingredients": ["chickpeas", "cucumber", "tomato", "lemon juice", "olive oil"],
+    "scenario": "Mediterranean / Middle Eastern salad lunch",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Fresh salad / mezze style."
+  },
+  {
+    "query_id": "dev_05",
+    "ingredients": ["ground beef", "onion", "garlic", "tomato", "tortilla", "cheddar cheese"],
+    "scenario": "Taco / Tex-Mex night",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Mexican-inspired weeknight."
+  },
+  {
+    "query_id": "dev_06",
+    "ingredients": ["salmon", "lemon juice", "garlic", "asparagus", "olive oil", "black pepper"],
+    "scenario": "Simple seafood dinner",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Fish + vegetable plate."
+  },
+  {
+    "query_id": "dev_07",
+    "ingredients": ["lentils", "carrot", "onion", "celery", "garlic", "cumin", "vegetable broth"],
+    "scenario": "Hearty vegetarian soup / stew",
+    "pantry_size": "large",
+    "notes": "Dev only — weight tuning. Soup pantry with aromatics."
+  },
+  {
+    "query_id": "dev_08",
+    "ingredients": ["tofu", "soy sauce", "ginger", "garlic", "broccoli", "sesame oil", "rice"],
+    "scenario": "Vegetarian Asian stir-fry",
+    "pantry_size": "large",
+    "notes": "Dev only — weight tuning. Stir-fry style dinner."
+  },
+  {
+    "query_id": "dev_09",
+    "ingredients": ["banana", "egg", "flour", "milk", "baking powder", "butter"],
+    "scenario": "Weekend pancakes / breakfast bake",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Sweet breakfast / brunch."
+  },
+  {
+    "query_id": "dev_10",
+    "ingredients": ["potato", "onion", "cheddar cheese", "egg", "bacon", "milk", "butter", "salt"],
+    "scenario": "Comfort breakfast / brunch casserole",
+    "pantry_size": "large",
+    "notes": "Dev only — weight tuning. Larger pantry, comfort food."
+  }
+]

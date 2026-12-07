@@ -1,0 +1,164 @@
+{
+  "split": "dev",
+  "top_k": 10,
+  "seed": 376,
+  "query_count": 10,
+  "row_count": 200,
+  "mean_pool_size": 20.0,
+  "max_pool_size": 20,
+  "min_pool_size": 20,
+  "estimated_judgments": 200,
+  "recipes_path": "data/processed/recipes.jsonl",
+  "query_path": "evaluation/queries/dev_queries.json",
+  "ia_weight_candidates": [
+    {
+      "coverage_weight": 1.0,
+      "missing_penalty": 0.05,
+      "key": "ia_cw1_mp0.05"
+    },
+    {
+      "coverage_weight": 1.0,
+      "missing_penalty": 0.15,
+      "key": "ia_cw1_mp0.15"
+    },
+    {
+      "coverage_weight": 1.0,
+      "missing_penalty": 0.3,
+      "key": "ia_cw1_mp0.3"
+    },
+    {
+      "coverage_weight": 1.0,
+      "missing_penalty": 0.5,
+      "key": "ia_cw1_mp0.5"
+    }
+  ],
+  "systems": [
+    "bm25",
+    "ia_cw1_mp0.05",
+    "ia_cw1_mp0.15",
+    "ia_cw1_mp0.3",
+    "ia_cw1_mp0.5"
+  ],
+  "pools": [
+    {
+      "query_id": "dev_01",
+      "scenario": "Quick breakfast omelette / scramble",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_02",
+      "scenario": "Weeknight vegetarian pasta",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_03",
+      "scenario": "Chicken and rice dinner",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_04",
+      "scenario": "Mediterranean / Middle Eastern salad lunch",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_05",
+      "scenario": "Taco / Tex-Mex night",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_06",
+      "scenario": "Simple seafood dinner",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_07",
+      "scenario": "Hearty vegetarian soup / stew",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_08",
+      "scenario": "Vegetarian Asian stir-fry",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_09",
+      "scenario": "Weekend pancakes / breakfast bake",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    },
+    {
+      "query_id": "dev_10",
+      "scenario": "Comfort breakfast / brunch casserole",
+      "candidate_count": 20,
+      "system_counts": {
+        "bm25": 10,
+        "ia_cw1_mp0.05": 10,
+        "ia_cw1_mp0.15": 10,
+        "ia_cw1_mp0.3": 10,
+        "ia_cw1_mp0.5": 10
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Tests for dual-system judgment pool export on the sample corpus."""
+"""Tests for multi-system judgment pool export on the sample corpus."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ def test_export_dev_split_on_sample(tmp_path: Path) -> None:
         output_dir=tmp_path,
         top_k=10,
         seed=376,
+        ia_weight_candidates=((1.0, 0.15), (1.0, 0.30)),
     )
     assert paths["csv"].exists()
     assert paths["meta"].exists()
@@ -26,9 +27,11 @@ def test_export_dev_split_on_sample(tmp_path: Path) -> None:
         rows = list(csv.DictReader(handle))
     assert rows
     assert all(row["split"] == "dev" for row in rows)
-    # Blinded: no algorithm columns for judges
+    # Blinded: no algorithm / weight columns for judges
     assert "retrieved_by" not in rows[0]
     assert "score" not in rows[0]
+    assert "recipe_ingredients" in rows[0]
+    assert "instructions_preview" in rows[0]
     assert all(row["relevant"] == "" for row in rows)
 
     meta = json.loads(paths["meta"].read_text(encoding="utf-8"))
@@ -38,22 +41,41 @@ def test_export_dev_split_on_sample(tmp_path: Path) -> None:
     summary = json.loads(paths["summary"].read_text(encoding="utf-8"))
     assert summary["query_count"] == 3
     assert summary["row_count"] == len(rows)
-    # Dedup pool should be <= 20 per query (10+10) and usually less
+    # BM25 + 2 IA settings → at most 30 candidates per query before corpus limits
     for pool in summary["pools"]:
-        assert pool["candidate_count"] <= 20
+        assert pool["candidate_count"] <= 30
         assert pool["candidate_count"] >= 1
 
 
-def test_dev_and_test_exports_are_separate(tmp_path: Path) -> None:
+def test_refuses_test_export_until_allowed(tmp_path: Path) -> None:
+    try:
+        export_judgment_package(
+            "test",
+            "data/sample/test_queries.json",
+            recipes_path="data/sample/recipes.jsonl",
+            output_dir=tmp_path,
+            ia_weight_candidates=((1.0, 0.15),),
+        )
+        raise AssertionError("expected RuntimeError blocking test export")
+    except RuntimeError as exc:
+        assert "Refusing to export held-out test" in str(exc)
+
+
+def test_dev_and_test_exports_are_separate_when_allowed(tmp_path: Path) -> None:
     dev = export_judgment_package(
         "dev",
         "data/sample/dev_queries.json",
+        recipes_path="data/sample/recipes.jsonl",
         output_dir=tmp_path / "dev",
+        ia_weight_candidates=((1.0, 0.15),),
     )
     test = export_judgment_package(
         "test",
         "data/sample/test_queries.json",
+        recipes_path="data/sample/recipes.jsonl",
         output_dir=tmp_path / "test",
+        ia_weight_candidates=((1.0, 0.15),),
+        allow_test_export=True,
     )
     with dev["csv"].open(newline="", encoding="utf-8") as handle:
         dev_ids = {row["query_id"] for row in csv.DictReader(handle)}
@@ -65,9 +87,8 @@ def test_dev_and_test_exports_are_separate(tmp_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    from pathlib import Path as P
-
-    out = P("evaluation/output/_selftest")
+    out = Path("evaluation/output/_selftest")
     test_export_dev_split_on_sample(out)
-    test_dev_and_test_exports_are_separate(out / "splits")
+    test_refuses_test_export_until_allowed(out / "blocked")
+    test_dev_and_test_exports_are_separate_when_allowed(out / "splits")
     print("OK judgment export tests")

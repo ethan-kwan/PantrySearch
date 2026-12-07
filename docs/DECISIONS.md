@@ -204,6 +204,18 @@ Keep **dev** and **test** query files / exports separate. Do not invent final-ev
 
 **Status:** Implemented + tested.
 
+### D30 — Formal Food.com evaluation queries + multi-weight dev pool (2026-12-07)
+
+**Decision:**
+- Maintain **10 development** and **30 held-out test** pantry queries under `evaluation/queries/` (diverse sizes, cuisines, meal scenarios).
+- Binary human rubric in `evaluation/RUBRIC.md` (usefulness / pantry fit / practicality; **no** fixed coverage threshold).
+- For **dev** judgments only, pool top-10 from BM25 **and** IA weight candidates  
+  `(coverage_weight=1.0, missing_penalty ∈ {0.05, 0.15, 0.30, 0.50})`, dedupe, shuffle, enrich CSV with scenario, minutes, tags, ingredients, instruction preview.
+- Block test ranking export until weights are finalized (`allow_test_export`).
+- Split blank sheets across four teammates with a shared overlap set; combine via majority vote.
+
+**Status:** Dev blind sheet generated (200 rows); assignments committed under `evaluation/judgments/dev/`. Test queries written but **not** exported.
+
 ## Unresolved questions
 
 - Exact human-judgment protocol details (one judge vs multiple; adjudication)?
