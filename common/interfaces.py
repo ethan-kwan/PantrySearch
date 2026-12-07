@@ -62,6 +62,7 @@ def search(
     method: RankingMethod = "ingredient_aware",
     top_k: int = 10,
     recipes: Optional[list[Recipe]] = None,
+    bm25_index: Optional[object] = None,
 ) -> list[SearchResult]:
     """
     Unified search entry point (owned by Ethan).
@@ -79,6 +80,9 @@ def search(
         ``data/processed/recipes.jsonl`` via ``load_processed_recipes``.
         For local demos without Food.com, pass recipes loaded from
         ``data/sample/recipes.jsonl``.
+    bm25_index:
+        Optional prebuilt ``BM25RecipeIndex`` so Streamlit / evaluation can
+        avoid rebuilding Okapi structures on every BM25 query.
 
     Returns
     -------
@@ -94,7 +98,9 @@ def search(
     corpus = recipes if recipes is not None else load_processed_recipes()
 
     if method == "bm25":
-        return rank_bm25(query=query, recipes=corpus, top_k=top_k)
+        return rank_bm25(
+            query=query, recipes=corpus, top_k=top_k, index=bm25_index  # type: ignore[arg-type]
+        )
     if method == "ingredient_aware":
         return rank_ingredient_aware(query=query, recipes=corpus, top_k=top_k)
     raise ValueError(f"Unknown ranking method: {method!r}")

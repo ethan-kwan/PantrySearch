@@ -186,6 +186,24 @@ Keep **dev** and **test** query files / exports separate. Do not invent final-ev
 
 **Status:** Implemented in `evaluation/judgment_export.py`; sample CLI `python -m evaluation.judgment_export`; outputs under `evaluation/output/` (gitignored).
 
+### D27 — Merge Andrew preprocessing + expanded aliases (2026-12-07)
+
+**Decision:** Merge `origin/filteringdata` into `main`. Preprocessing reads `data/raw/RAW_recipes.csv`, normalizes via shared `normalize_ingredients` (including salt/pepper split and Food.com aliases), writes `data/processed/recipes.jsonl`. Rankers continue to consume that JSONL unchanged.
+
+**Status:** Merged; local run produced 231,635 recipes.
+
+### D28 — UI corpus switch (Food.com default, sample for dev) (2026-12-07)
+
+**Decision:** PantryPal sidebar selects **Food.com (processed)** when `data/processed/recipes.jsonl` exists, with **Sample (development)** retained. Cache recipes + BM25 index via Streamlit; pass `bm25_index` into `search()` for BM25 queries.
+
+**Status:** Implemented in `app/streamlit_app.py` / `common.interfaces.search`.
+
+### D29 — Judgment scorer joins labels + meta (2026-12-07)
+
+**Decision:** `evaluation/score_judgments.py` rebuilds per-method ranked lists from meta ranks, applies filled binary labels, uses pooled R for AP/MAP, writes JSON + matplotlib P@5 / MAP@10 charts. Refuses to score unlabeled rows. Unit tests may use tiny synthetic fixtures; those fixtures are **not** final evaluation.
+
+**Status:** Implemented + tested.
+
 ## Unresolved questions
 
 - Exact human-judgment protocol details (one judge vs multiple; adjudication)?

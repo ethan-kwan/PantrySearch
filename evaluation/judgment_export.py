@@ -21,7 +21,11 @@ from pathlib import Path
 from typing import Any, Iterable, Literal, Optional, Sequence, Union
 
 from common.interfaces import Recipe, SearchQuery, search
-from common.io import SAMPLE_RECIPES_PATH, load_processed_recipes
+from common.io import (
+    DEFAULT_PROCESSED_PATH,
+    SAMPLE_RECIPES_PATH,
+    load_processed_recipes,
+)
 
 PathLike = Union[str, Path]
 SplitName = Literal["dev", "test"]
@@ -268,11 +272,18 @@ def main() -> None:
     """CLI: export blinded sheets for sample dev and test queries."""
     base = Path("data/sample")
     out = Path("evaluation/output")
+    # Prefer Food.com processed corpus when present; sample otherwise.
+    recipes_path = (
+        DEFAULT_PROCESSED_PATH
+        if DEFAULT_PROCESSED_PATH.exists()
+        else SAMPLE_RECIPES_PATH
+    )
+    print(f"Using recipes: {recipes_path}", flush=True)
     for split, filename in (("dev", "dev_queries.json"), ("test", "test_queries.json")):
         paths = export_judgment_package(
             split,  # type: ignore[arg-type]
             base / filename,
-            recipes_path=SAMPLE_RECIPES_PATH,
+            recipes_path=recipes_path,
             output_dir=out,
         )
         print(f"{split}: wrote {paths['csv']} ({paths['summary']})")

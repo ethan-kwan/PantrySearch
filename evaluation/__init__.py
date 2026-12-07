@@ -1,4 +1,4 @@
-"""Evaluation metrics and human-judgment export helpers for PantrySearch."""
+"""Evaluation metrics, judgment export, and scoring helpers for PantrySearch."""
 
 from .metrics import (
     average_coverage,

@@ -14,9 +14,14 @@ ensure_repo_root()
 import streamlit as st
 
 from common.interfaces import SearchQuery, search
-from common.io import SAMPLE_RECIPES_PATH, load_processed_recipes
+from common.io import (
+    DEFAULT_PROCESSED_PATH,
+    SAMPLE_RECIPES_PATH,
+    load_processed_recipes,
+)
 from common.normalization import PANTRY_STAPLES
 from common.pantry_fit import normalized_unique_ingredients
+from ranking.bm25_ranker import build_bm25_index
 
 st.set_page_config(
     page_title="PantryPal",
@@ -344,22 +349,74 @@ cursor: auto !important;
 
 # ==================== LOAD RECIPE DATA ====================
 
-@st.cache_data
-def _load_sample_recipes(_mtime_ns: int):
-    return load_processed_recipes(SAMPLE_RECIPES_PATH)
+DATASET_FOODCOM = "Food.com (processed)"
+DATASET_SAMPLE = "Sample (development)"
 
 
-if not SAMPLE_RECIPES_PATH.exists():
-    st.error(f"Recipe dataset not found: {SAMPLE_RECIPES_PATH}")
+@st.cache_data(show_spinner="Loading recipes…")
+def _load_recipes(path_str: str, _mtime_ns: int):
+    return load_processed_recipes(path_str)
+
+
+@st.cache_resource(show_spinner="Building BM25 index…")
+def _cached_bm25_index(path_str: str, _mtime_ns: int):
+    recipes_local = _load_recipes(path_str, _mtime_ns)
+    return build_bm25_index(recipes_local)
+
+
+foodcom_ready = DEFAULT_PROCESSED_PATH.exists()
+sample_ready = SAMPLE_RECIPES_PATH.exists()
+
+if not foodcom_ready and not sample_ready:
+    st.error(
+        "No recipe dataset found. Place Andrew's export at "
+        f"`{DEFAULT_PROCESSED_PATH}` or keep `{SAMPLE_RECIPES_PATH}`."
+    )
     st.stop()
 
+default_dataset = DATASET_FOODCOM if foodcom_ready else DATASET_SAMPLE
+dataset_options = []
+if foodcom_ready:
+    dataset_options.append(DATASET_FOODCOM)
+if sample_ready:
+    dataset_options.append(DATASET_SAMPLE)
+
+with st.sidebar:
+    st.markdown("### Dataset")
+    dataset_choice = st.radio(
+        "Corpus",
+        dataset_options,
+        index=dataset_options.index(default_dataset),
+        help="Food.com is the evaluation corpus. Sample stays available for fast UI development.",
+    )
+    if dataset_choice == DATASET_FOODCOM:
+        st.caption("Full processed Food.com JSONL (~231k recipes).")
+    else:
+        st.caption("Tiny synthetic corpus for local development.")
+
+recipes_path = (
+    DEFAULT_PROCESSED_PATH
+    if dataset_choice == DATASET_FOODCOM
+    else SAMPLE_RECIPES_PATH
+)
+
 try:
-    recipes = _load_sample_recipes(SAMPLE_RECIPES_PATH.stat().st_mtime_ns)
+    recipes = _load_recipes(
+        str(recipes_path), recipes_path.stat().st_mtime_ns
+    )
+    bm25_index = _cached_bm25_index(
+        str(recipes_path), recipes_path.stat().st_mtime_ns
+    )
 except (OSError, ValueError) as error:
     st.error(f"Could not load recipe data: {error}")
     st.stop()
 
 recipes_by_id = {str(recipe["recipe_id"]): recipe for recipe in recipes}
+corpus_label = (
+    f"Food.com ({len(recipes):,} recipes)"
+    if dataset_choice == DATASET_FOODCOM
+    else f"sample corpus ({len(recipes)} recipes)"
+)
 
 METHOD_LABEL_TO_BACKEND = {
     "Ingredient-aware ranking": "ingredient_aware",
@@ -510,8 +567,7 @@ if "search" in st.session_state:
     st.divider()
     st.subheader("Recipes for you")
     st.caption(
-        f"{method_label} · sample corpus ({len(recipes)} recipes) · "
-        "* = assumed pantry staple"
+        f"{method_label} · {corpus_label} · * = assumed pantry staple"
     )
 
     if not selected:
@@ -523,6 +579,7 @@ if "search" in st.session_state:
             method=backend_method,  # type: ignore[arg-type]
             top_k=20,
             recipes=recipes,
+            bm25_index=bm25_index,
         )
 
         st.caption(f"{len(results)} matching recipes")
