@@ -161,10 +161,35 @@ Completed on `feature/ranking`: course context docs; BM25Okapi baseline; shared 
 
 Next session focus: BM25 review, method comparison discussion, start evaluation metrics (no more ranker feature work unless bugs).
 
+### D25 — Evaluation metrics + AP pooled-R convention (2026-12-07)
+
+**Decision:** Implement Lec09-style metrics in `evaluation/metrics.py`:
+
+- `Precision@k` = (# relevant in top k) / **k** (denominator always `k`, even if fewer results)
+- `AP@k` = `(1/R) Σ_i P(i)·rel(i)` over ranks ≤ k
+- `MAP@k` = mean AP@k over queries
+- Average coverage / average missing count as **descriptive** pantry-fit stats only
+
+For human evaluation, **`R` is the pooled relevant count** for the query from the judgment sheet (unique recipes labeled relevant across the dual-system pool), not the count of relevants a single system retrieved. Passing `num_relevant=` into `average_precision` / `mean_average_precision` encodes that. Omitting it falls back to system-list `R` for unit tests only.
+
+**Status:** Implemented + unit-tested on synthetic examples.
+
+### D26 — Blind dual top-10 judgment export (2026-12-07)
+
+**Decision:** Per query, retrieve top 10 from BM25 and ingredient-aware, union/dedupe by `recipe_id`, shuffle with fixed seed (`376`), export:
+
+- Blind CSV for judges (`relevant` / `judge` / `notes` empty; no method or score columns)
+- Analyst meta JSON with `retrieved_by` + per-method ranks
+- Summary JSON with pool sizes
+
+Keep **dev** and **test** query files / exports separate. Do not invent final-eval labels; do not tune weights on test. Develop and smoke-test on `data/sample/` first; point `recipes_path` at Andrew’s processed JSONL later.
+
+**Status:** Implemented in `evaluation/judgment_export.py`; sample CLI `python -m evaluation.judgment_export`; outputs under `evaluation/output/` (gitignored).
+
 ## Unresolved questions
 
-- Exact human-judgment protocol (binary vs graded; how many judges per query)?
-- How many dev vs test queries can the team label before Dec 8?
+- Exact human-judgment protocol details (one judge vs multiple; adjudication)?
+- How many additional Food.com queries beyond the 3+3 sample templates before Dec 8?
 - Whether BM25 should index only ingredients (current) vs name+ingredients later?
 - Final `coverage_weight` / `missing_penalty` after **dev** tuning?
 - Full ~231k recipes vs sampled subset for indexing speed?

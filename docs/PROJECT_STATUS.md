@@ -1,28 +1,26 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-07 (ranking + PantryPal UI integrated on main)
+Last updated: 2026-12-07 (evaluation metrics + blind judgment export on sample)
 
 Status reflects **actual repository contents**, not planned features.
 
 ## Summary
 
-`main` now includes the ranking backend **and** Momo’s PantryPal Streamlit design, wired to `common.interfaces.search` on the sample corpus. Evaluation metrics, Food.com preprocessing, and human judgments are **not** started.
-
-Synthetic / manual ranking checks are for integration only — **not** claims that either method is better.
+`main` includes ranking + PantryPal UI on the sample corpus. Evaluation **metrics** and a **blind dual-system judgment export** are implemented and smoke-tested on `data/sample/`. No human labels yet; no weight tuning; no fake final-eval judgments.
 
 ## Branch tip (this session)
 
-`main` fast-forwarded from `feature/ranking`, merged `frontend` (kept PantryPal UI), then integration commit wiring shared backend.
+Local evaluation work is uncommitted pending approval (metrics, judgment export, tests, docs).
 
 ## Team responsibilities
 
 | Person | Ownership | Code status |
 |--------|-----------|-------------|
-| Ethan | BM25, ingredient-aware, evaluation, `search()` | Rankers + `search()` integrated into PantryPal on `main`; metrics not started |
+| Ethan | BM25, ingredient-aware, evaluation, `search()` | Rankers + UI wire-up on `main`; metrics + judgment export ready on sample |
 | Andrew | Food.com + preprocessing → `recipes.jsonl` | Stub; exact-match / alias note documented |
-| Momo | Streamlit frontend | PantryPal design on `main`, backend-wired; aliases folded into `common.normalization` |
+| Momo | Streamlit frontend | PantryPal design on `main`, backend-wired |
 | Issy | LaTeX report + presentation | Not in repo yet |
-| Everyone | Human judgments + testing | Query templates in `data/sample/` |
+| Everyone | Human judgments + testing | Blind CSV export ready; fill `relevant` column next |
 
 ## What is implemented and working
 
@@ -33,9 +31,12 @@ Synthetic / manual ranking checks are for integration only — **not** claims th
 - `common.interfaces.search` dispatcher
 - `tests/test_pantry_fit.py`
 - `app/dev_ranker_demo.py` + `app/path_setup.py` (Ethan ranking demo)
-- `app/streamlit_app.py` PantryPal UI calling shared `search()` (BM25 + ingredient-aware)
-- Light plural/synonym aliases in `common.normalization` (from Momo’s frontend)
-- `docs/COURSE_CONTEXT.md` and decision log updates
+- `app/streamlit_app.py` PantryPal UI calling shared `search()`
+- Light plural/synonym aliases in `common.normalization`
+- **Evaluation metrics** (`evaluation/metrics.py`): P@5, AP@10, MAP@10, avg coverage, avg missing
+- **Blind judgment export** (`evaluation/judgment_export.py`): dual top-10 pool → dedupe → shuffle → CSV + meta JSON
+- Unit tests: `tests/test_metrics.py`, `tests/test_judgment_export.py`
+- Sample export smoke: `PYTHONPATH=. python -m evaluation.judgment_export` → `evaluation/output/` (gitignored)
 
 ## Manual ingredient-aware tests (2026-12-02, sample corpus)
 
@@ -50,18 +51,26 @@ Re-verified at session wrap. Top results (id, score, coverage, missing_count):
 
 Also checked: empty/unknown queries → `[]`; demo matched/missing display counts align with coverage; IA score formula matches `1.0×coverage − 0.15×missing`.
 
+## Evaluation conventions (implemented)
+
+- **P@k** denominator is always `k`, even if fewer than `k` results.
+- **AP@k** uses Lec09-style `(1/R) Σ P(i)·rel(i)`; for final eval, `R` is the **pooled** relevant count from the judgment sheet for that query (not system-only hits).
+- **MAP@10** = mean AP@10 over queries.
+- Coverage / missing averages are **descriptive only** — not relevance labels.
+- Dev vs test query files stay separate; tune weights on **dev** only after real labels exist.
+- Judgment CSV has no algorithm / score columns; provenance lives in `*_meta.json` for analysts.
+
 ## What is partially implemented
 
-- Evaluation metric stubs in `evaluation/metrics.py`
 - Preprocessing stubs for Andrew
+- Judgment **collection** (export exists; team has not labeled yet)
+- Metric **scoring harness** that joins filled judgments + per-method ranked lists (metrics funcs exist; end-to-end scorer not yet)
 
 ## What has not been started
 
 - Food.com download / `data/processed/recipes.jsonl`
-- P@5 / AP / MAP implementations and experiment harness
-- Human judgment collection
+- Human judgment labeling (real 0/1 in the blind sheets)
 - Weight tuning on **dev** (must not use held-out test)
-- Ingredient aliasing in shared normalization
 - Report / presentation materials
 
 ## Known limitations
@@ -70,12 +79,13 @@ Also checked: empty/unknown queries → `[]`; demo matched/missing display count
 - BM25 and IA can disagree on rank order on the tiny sample (expected; not eval)
 - Full ~231k scale not tested; BM25 currently scores the full candidate list
 - Streamlit may not hot-reload without Watchdog — restart demo after code changes
-- Dev demo is temporary; not the product UI
+- Sample judgment pools are tiny (few recipes); real Food.com pools will be larger
 
 ## Next steps
 
 1. Ethan personal E2E test of integrated PantryPal on sample data
-2. Begin evaluation metrics: Precision@5, AP, MAP (after UI sign-off)
-3. Human judgments on dev/test queries
-4. Andrew: Food.com preprocessing when ready
-5. Presentation prep (Dec 8)
+2. Commit evaluation package after approval
+3. Team labels blind `judgments_*_blind.csv` (dev first for any weight tuning)
+4. Join filled labels → compute P@5 / MAP@10 per method; report descriptive coverage/missing
+5. Re-run export on Andrew’s `data/processed/recipes.jsonl` when ready
+6. Presentation prep (Dec 8)
