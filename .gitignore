@@ -60,3 +60,9 @@ htmlcov/
 
 # Local evaluation exports (blind sheets + meta); keep scripts in git
 evaluation/output/
+
+# Allow committed blank judgment packages (unlabeled CSVs for teammates)
+!evaluation/judgments/
+!evaluation/judgments/**/*.csv
+!evaluation/judgments/**/*.json
+!evaluation/judgments/**/*.md
