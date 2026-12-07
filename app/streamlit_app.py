@@ -322,11 +322,7 @@ st.markdown("""
     margin-bottom: 8px;
 }
 
-/* Carrot cursor */
-
-.stApp {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M3 29L12 8Q18 2 24 8Q29 14 22 20Z' fill='%23ef9850' stroke='%23b86b32'/%3E%3Cpath d='M22 8Q18 0 22 1L25 7Q30 0 31 3L27 10' fill='%235b9651'/%3E%3Cpath d='M12 16l5 3M8 23l4 2' stroke='%23b86b32' fill='none'/%3E%3C/svg%3E") 3 29, auto;
-}
+cursor: auto !important;
 
 </style>
 """, unsafe_allow_html=True)
