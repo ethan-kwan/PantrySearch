@@ -230,17 +230,31 @@ Keep **dev** and **test** query files / exports separate. Do not invent final-ev
 
 **Dev human metrics (pooled labels):** BM25 P@5=0.640, MAP@10=0.634; IA(mp=0.15) P@5=0.080, MAP@10=0.021. Descriptive coverage favors IA (1.0 vs ~0.59) while human relevance favors BM25.
 
-**Artifacts:** `evaluation/results/dev/` (labeled CSV, metrics JSON, presentation charts). Ranking algorithms frozen (no post-eval code changes).
+**Artifacts:** `evaluation/results/dev/` (labeled CSV, metrics JSON, presentation charts). Ranking **score formulas** frozen for presentation (no post-eval formula changes).
 
 **Status:** Documented for Dec 8 presentation / report handoff.
+
+### D33 — Inverted corpus index for live search latency (2026-12-08)
+
+**Decision:** Add `ranking/corpus_index.py` (ingredient → recipe postings) and pass it through `search()` / Streamlit `@st.cache_resource`. Rankers still use the same scoring formulas; they only skip zero-overlap recipes and defer `SearchResult` construction to top‑k (IA uses a light score pass + heap). BM25 scores candidates via `get_batch_scores` when postings exist. PantryPal also fragment-scopes ranking toggles and caches search results so UI clicks do not re-rank.
+
+**Rationale:** Full scans of ~231k recipes made “Find my recipes” feel multi-second in the demo. Candidate pruning preserves ranking among overlapping recipes while cutting query time to ~0.1–0.3s after the one-time index build.
+
+**Status:** Implemented for presentation demo UX; eval metrics already frozen under D32 (no formula change).
+
+### D34 — Development closeout; GitHub rename to PantrySearch (2026-12-08)
+
+**Decision:** Close active feature development for the Dec 8 presentation. Document accomplishments, limitations, and future work in `AGENTS.md` / `PROJECT_STATUS.md`. Point `origin` at https://github.com/ethan-kwan/PantrySearch.git (GitHub rename from `info376`; redirects remain). Do **not** merge leftover `origin/filteringdata` polish into `main` for closeout: Andrew’s judgment labels are already on `main`; the branch also contains a nested `pantrysearch_code/` copy and a preprocessing formatting change (numbered steps / title-case names) that would regenerate the corpus after eval freeze.
+
+**Status:** Closeout complete; presentation uses development-only metrics only.
 
 ## Unresolved questions
 
 - Whether a BM25+IA hybrid (or min-length / multi-term overlap prior) would fix IA’s trivial high-coverage hits — ideas only; not implemented
 - Held-out test labeling/scoring after the presentation if time remains
 - Whether BM25 should index only ingredients (current) vs name+ingredients later?
-- Full ~231k recipes vs sampled subset for indexing speed in the live UI?
 - Further ingredient alias / hierarchy work (`chicken` vs `chicken breast`)?
+- Optional Streamlit Cloud hosting for a public demo link
 
 ## Rejected / deferred
 
@@ -251,3 +265,4 @@ Keep **dev** and **test** query files / exports separate. Do not invent final-ev
 - PageRank / MovieLens CF–MF in the Dec 8 MVP — deferred / out of scope
 - Extra frameworks / major restructuring — deferred
 - Pinning dependency versions — deferred until nearer submission if needed
+- Merging `filteringdata` nested `pantrysearch_code/` tree — rejected (duplicate / accidental)

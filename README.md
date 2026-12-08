@@ -43,9 +43,9 @@ PYTHONPATH=. python -m preprocessing.prepare_recipes
 ## Environment Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/ethan-kwan/info376.git
-cd info376
+# Clone the repository (renamed from info376 → PantrySearch)
+git clone https://github.com/ethan-kwan/PantrySearch.git
+cd PantrySearch
 
 # Create and activate a virtual environment
 python3 -m venv .venv
@@ -54,11 +54,14 @@ source .venv/bin/activate   # macOS / Linux
 
 # Install dependencies
 pip install -r requirements.txt
+# Optional for running the unit tests:
+pip install pytest
 ```
 
 ### Streamlit (PantryPal)
 
-From the **repository root**, with the venv activated:
+From the **repository root**, with the venv activated and (for Food.com)  
+`data/processed/recipes.jsonl` already built:
 
 ```bash
 source .venv/bin/activate
@@ -66,13 +69,43 @@ streamlit run app/streamlit_app.py
 ```
 
 The sidebar chooses **Food.com (processed)** when `data/processed/recipes.jsonl`
-exists, or **Sample (development)** for the tiny synthetic corpus. Ethan's
-ranking demo remains at `app/dev_ranker_demo.py`.
+exists, or **Sample (development)** for the tiny synthetic corpus. First Food.com
+load builds a cached inverted ingredient index (one-time); later searches reuse it.
+Ethan's ranking demo remains at `app/dev_ranker_demo.py`.
+
+### Evaluation (development package)
+
+Final **development-only** metrics, judgments, ranking examples, and charts:
+
+- Read: `evaluation/results/dev/README.md`
+- Artifacts: `evaluation/results/dev/` (`final_dev_metrics.json`, labeled CSV, `charts/`)
+- Rubric / judging: `evaluation/RUBRIC.md`, `evaluation/JUDGING_GUIDE.md`
+- Formal queries: `evaluation/queries/dev_queries.json` (5), `test_queries.json` (10; **not scored**)
+
+Re-score an already-labeled package (does not invent labels):
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=. python -m evaluation.score_judgments \
+  --labeled evaluation/results/dev/judgments_dev_labeled.csv \
+  --out-dir evaluation/results/dev
+```
+
+Blind export / combine tooling (dev only unless explicitly unlocked):  
+`evaluation/judgment_export.py`, `evaluation/combine_judgments.py`.
+
+### Tests
+
+```bash
+source .venv/bin/activate
+pip install pytest   # if needed
+PYTHONPATH=. python -m pytest tests/ -v
+```
 
 ## Folder Structure
 
 ```
-info376/
+PantrySearch/
 ├── README.md
 ├── AGENTS.md
 ├── requirements.txt
@@ -82,10 +115,11 @@ info376/
 │   ├── processed/           # recipes.jsonl from preprocessing (not committed)
 │   └── sample/              # Tiny synthetic recipes + query templates (committed)
 ├── preprocessing/           # Andrew: load, clean, normalize, export JSONL
-├── ranking/                 # Ethan: BM25 + ingredient-aware rankers
+├── ranking/                 # Ethan: BM25 + ingredient-aware + corpus index
 ├── evaluation/              # Metrics, judgment workflow, results/dev package
 ├── app/                     # Momo: Streamlit search interface (PantryPal)
 ├── common/                  # Shared contracts, loader, normalization, search()
+├── tests/                   # Unit tests (pantry_fit, metrics, judgments)
 └── docs/                    # PROJECT_STATUS.md, DECISIONS.md, COURSE_CONTEXT.md
 ```
 

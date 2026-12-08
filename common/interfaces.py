@@ -63,6 +63,7 @@ def search(
     top_k: int = 10,
     recipes: Optional[list[Recipe]] = None,
     bm25_index: Optional[object] = None,
+    corpus_index: Optional[object] = None,
 ) -> list[SearchResult]:
     """
     Unified search entry point (owned by Ethan).
@@ -83,6 +84,9 @@ def search(
     bm25_index:
         Optional prebuilt ``BM25RecipeIndex`` so Streamlit / evaluation can
         avoid rebuilding Okapi structures on every BM25 query.
+    corpus_index:
+        Optional inverted ingredient index for fast candidate retrieval
+        (ingredient-aware). Does not change scoring formulas.
 
     Returns
     -------
@@ -99,8 +103,17 @@ def search(
 
     if method == "bm25":
         return rank_bm25(
-            query=query, recipes=corpus, top_k=top_k, index=bm25_index  # type: ignore[arg-type]
+            query=query,
+            recipes=corpus,
+            top_k=top_k,
+            index=bm25_index,  # type: ignore[arg-type]
+            corpus_index=corpus_index,  # type: ignore[arg-type]
         )
     if method == "ingredient_aware":
-        return rank_ingredient_aware(query=query, recipes=corpus, top_k=top_k)
+        return rank_ingredient_aware(
+            query=query,
+            recipes=corpus,
+            top_k=top_k,
+            corpus_index=corpus_index,  # type: ignore[arg-type]
+        )
     raise ValueError(f"Unknown ranking method: {method!r}")

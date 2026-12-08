@@ -7,12 +7,12 @@ Preserves the PantryPal layout/styling. Ranking and pantry-fit come from
 
 from __future__ import annotations
 
+from collections import Counter
 from path_setup import ensure_repo_root
 
 ensure_repo_root()
 
 import streamlit as st
-from html import escape
 
 from common.interfaces import SearchQuery, search
 from common.io import (
@@ -23,6 +23,10 @@ from common.io import (
 from common.normalization import PANTRY_STAPLES
 from common.pantry_fit import normalized_unique_ingredients
 from ranking.bm25_ranker import build_bm25_index
+from ranking.corpus_index import build_corpus_index
+
+# Quick-add chips only (full vocab / big selectbox makes pantry edits sluggish).
+QUICK_ADD_LIMIT = 32
 
 st.set_page_config(
     page_title="PantryPal",
@@ -353,8 +357,51 @@ st.markdown("""
 .stTextInput input::placeholder { color: #68766d !important; -webkit-text-fill-color: #68766d !important; opacity: 1; }
 .st-key-ingredients_section button { background: #eff4e9 !important; color: #193d30 !important; border: 1px solid #c8d1c7 !important; border-radius: 20px !important; }
 .st-key-ingredients_section button * { color: #193d30 !important; }
-.missing-ingredient { color: #b42318 !important; font-weight: 500; }
 
+/* Keep recipe result body text readable; avoid alert/chip styling on lists */
+[data-testid="stVerticalBlockBorderWrapper"] p,
+[data-testid="stVerticalBlockBorderWrapper"] li,
+[data-testid="stVerticalBlockBorderWrapper"] span,
+[data-testid="stVerticalBlockBorderWrapper"] div {
+    color: #193d30 !important;
+    -webkit-text-fill-color: #193d30 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Helper captions — higher contrast on cream UI */
+[data-testid="stCaption"],
+[data-testid="stCaption"] p,
+.stCaption,
+.stCaption p {
+    color: #244b37 !important;
+    opacity: 1 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+/* Sidebar dataset controls — white text on dark green */
+[data-testid="stSidebar"] {
+    background: #194535 !important;
+}
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stCaption"],
+[data-testid="stSidebar"] [data-testid="stCaption"] p {
+    color: #e4efd8 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
 
 </style>
 """, unsafe_allow_html=True)
@@ -374,6 +421,23 @@ def _load_recipes(path_str: str, _mtime_ns: int):
 def _cached_bm25_index(path_str: str, _mtime_ns: int):
     recipes_local = _load_recipes(path_str, _mtime_ns)
     return build_bm25_index(recipes_local)
+
+
+@st.cache_resource(show_spinner="Preparing fast search index…")
+def _cached_corpus_index(path_str: str, _mtime_ns: int, _version: int = 2):
+    """Inverted ingredient index — same ranking, much faster candidate lookup."""
+    del _version
+    recipes_local = _load_recipes(path_str, _mtime_ns)
+    return build_corpus_index(recipes_local)
+
+
+@st.cache_resource(show_spinner=False)
+def _cached_recipes_by_id(path_str: str, _mtime_ns: int):
+    """recipe_id → Recipe map (avoid rebuilding on every Streamlit rerun)."""
+    return {
+        str(recipe["recipe_id"]): recipe
+        for recipe in _load_recipes(path_str, _mtime_ns)
+    }
 
 
 foodcom_ready = DEFAULT_PROCESSED_PATH.exists()
@@ -413,17 +477,15 @@ recipes_path = (
 )
 
 try:
-    recipes = _load_recipes(
-        str(recipes_path), recipes_path.stat().st_mtime_ns
-    )
-    bm25_index = _cached_bm25_index(
-        str(recipes_path), recipes_path.stat().st_mtime_ns
-    )
+    recipes_mtime_ns = recipes_path.stat().st_mtime_ns
+    recipes = _load_recipes(str(recipes_path), recipes_mtime_ns)
+    corpus_index = _cached_corpus_index(str(recipes_path), recipes_mtime_ns)
 except (OSError, ValueError) as error:
     st.error(f"Could not load recipe data: {error}")
     st.stop()
 
-recipes_by_id = {str(recipe["recipe_id"]): recipe for recipe in recipes}
+# BM25 Okapi structures are still built lazily on first BM25 search (cached).
+recipes_by_id = _cached_recipes_by_id(str(recipes_path), recipes_mtime_ns)
 corpus_label = (
     f"Food.com ({len(recipes):,} recipes)"
     if dataset_choice == DATASET_FOODCOM
@@ -445,6 +507,32 @@ def select_ranking(method: str) -> None:
     st.session_state.ranking_method = method
 
 
+def run_pantry_search(
+    selected: list[str],
+    method_label: str,
+) -> list:
+    """Run ranking once; caller stores results so UI toggles do not re-search."""
+    backend_method = METHOD_LABEL_TO_BACKEND.get(method_label, "ingredient_aware")
+    query: SearchQuery = {"ingredients": selected, "text": None}
+    if backend_method == "bm25":
+        bm25_index = _cached_bm25_index(str(recipes_path), recipes_mtime_ns)
+        return search(
+            query=query,
+            method=backend_method,  # type: ignore[arg-type]
+            top_k=20,
+            recipes=recipes,
+            bm25_index=bm25_index,
+            corpus_index=corpus_index,
+        )
+    return search(
+        query=query,
+        method=backend_method,  # type: ignore[arg-type]
+        top_k=20,
+        recipes=recipes,
+        corpus_index=corpus_index,
+    )
+
+
 def display_matched_ingredients(result, recipe) -> list[str]:
     """Explicit pantry hits plus assumed staples (*), aligned with backend coverage."""
     explicit = set(result["matched_ingredients"])
@@ -460,18 +548,22 @@ def display_matched_ingredients(result, recipe) -> list[str]:
 
 
 @st.cache_data(show_spinner=False)
-def ingredient_options(path_str, mtime_ns):
-    vocabulary = set()
+def popular_ingredient_options(path_str, mtime_ns, limit: int = QUICK_ADD_LIMIT):
+    """Top corpus ingredients (already normalized in processed JSONL / shared helpers)."""
+    counts: Counter[str] = Counter()
     for recipe in _load_recipes(path_str, mtime_ns):
-        vocabulary.update(normalized_unique_ingredients(list(recipe.get("ingredients", []))))
-    return sorted(vocabulary)
-
-
-def add_suggested_ingredient():
-    ingredient = st.session_state.get("ingredient_suggestion")
-    if ingredient and ingredient not in st.session_state.pantry:
-        st.session_state.pantry.append(ingredient)
-    st.session_state.ingredient_suggestion = None
+        counts.update(
+            normalized_unique_ingredients(list(recipe.get("ingredients", [])))
+        )
+    # Prefer non-staples for quick-add; staples have their own control.
+    picks: list[str] = []
+    for name, _count in counts.most_common(limit * 3):
+        if name in PANTRY_STAPLES:
+            continue
+        picks.append(name)
+        if len(picks) >= limit:
+            break
+    return picks
 
 
 # ==================== SESSION PANTRY ====================
@@ -481,23 +573,140 @@ if st.session_state.ranking_method == "Keyword matching":
     st.session_state.ranking_method = "BM25"
 
 
-def add_typed_ingredients():
-    raw = st.session_state.get("ingredient_query", "")
-    for ingredient in normalized_unique_ingredients([x.strip() for x in raw.split(",") if x.strip()]):
+def add_typed_ingredients(raw: str) -> None:
+    """Add comma-separated pantry items via shared normalization.
+
+    Do not clear widget keys here — Streamlit forbids mutating an active
+    widget's session_state key after instantiate; the form uses clear_on_submit.
+    """
+    for ingredient in normalized_unique_ingredients(
+        [x.strip() for x in raw.split(",") if x.strip()]
+    ):
         if ingredient not in st.session_state.pantry:
             st.session_state.pantry.append(ingredient)
-    st.session_state.ingredient_query = ""
 
 
-def remove_ingredient(ingredient):
-    st.session_state.pantry = [x for x in st.session_state.pantry if x != ingredient]
+@st.fragment
+def render_pantry_controls(path_str: str, mtime_ns: int) -> None:
+    """Lightweight pantry editor: few widgets, fragment-scoped reruns."""
+    staples = sorted(PANTRY_STAPLES)
+    quick_adds = popular_ingredient_options(path_str, mtime_ns)
 
+    with st.form("pantry_add_form", clear_on_submit=True):
+        typed = st.text_input(
+            "Search or enter ingredients",
+            placeholder="e.g. chicken, pasta, garlic",
+            label_visibility="collapsed",
+            key="ingredient_query",
+        )
+        submitted = st.form_submit_button(
+            "+ Add ingredients",
+            use_container_width=True,
+        )
+        if submitted:
+            add_typed_ingredients(typed or "")
+    st.caption(
+        "Type ingredients (comma-separated), then Add. "
+        "Uses the shared project normalizer (same as ranking)."
+    )
 
-def toggle_staple(ingredient):
-    if ingredient in st.session_state.pantry:
-        remove_ingredient(ingredient)
+    st.markdown("**Quick add (popular ingredients)**")
+    quick_pick = st.pills(
+        "Quick add",
+        quick_adds,
+        selection_mode="single",
+        key="quick_add_pill",
+        label_visibility="collapsed",
+    )
+    if quick_pick and quick_pick not in st.session_state.pantry:
+        st.session_state.pantry.append(quick_pick)
+
+    st.markdown("**Common pantry staples**")
+    selected_staples = st.pills(
+        "Staples",
+        staples,
+        selection_mode="multi",
+        default=[s for s in staples if s in st.session_state.pantry],
+        key="staple_pills",
+        label_visibility="collapsed",
+    )
+    selected_set = set(selected_staples or [])
+    non_staples = [
+        item for item in st.session_state.pantry if item not in PANTRY_STAPLES
+    ]
+    st.session_state.pantry = non_staples + [s for s in staples if s in selected_set]
+
+    st.caption(
+        "Staples are assumed available by the ranking backend when checking coverage."
+    )
+
+    if st.session_state.pantry:
+        st.markdown("**Your pantry**")
+        st.write(", ".join(st.session_state.pantry))
+        to_remove = st.multiselect(
+            "Remove from pantry",
+            options=list(st.session_state.pantry),
+            default=[],
+            key="pantry_remove_list",
+        )
+        if st.button("Remove selected", key="remove_selected_pantry"):
+            if to_remove:
+                st.session_state.pantry = [
+                    item
+                    for item in st.session_state.pantry
+                    if item not in set(to_remove)
+                ]
+                st.rerun(scope="fragment")
     else:
-        st.session_state.pantry.append(ingredient)
+        st.caption("Your pantry is empty.")
+
+
+@st.fragment
+def render_ranking_controls() -> None:
+    """Method toggle + Find — fragment-scoped so priority clicks stay snappy."""
+    col1, col2 = st.columns([1, 1], gap="small")
+
+    with col1:
+        st.button(
+            "Ingredient-aware ranking",
+            key="ingredient_aware",
+            use_container_width=True,
+            type=(
+                "primary"
+                if st.session_state.ranking_method == "Ingredient-aware ranking"
+                else "secondary"
+            ),
+            on_click=select_ranking,
+            args=("Ingredient-aware ranking",),
+        )
+
+    with col2:
+        st.button(
+            "BM25",
+            key="bm25_matching",
+            use_container_width=True,
+            type=(
+                "primary"
+                if st.session_state.ranking_method == "BM25"
+                else "secondary"
+            ),
+            on_click=select_ranking,
+            args=("BM25",),
+        )
+
+    if st.button(
+        "Find my recipes　 →",
+        key="find_recipes",
+        type="primary",
+        use_container_width=True,
+    ):
+        selected = list(st.session_state.pantry)
+        method_label = st.session_state.ranking_method
+        st.session_state.search = (selected, method_label)
+        # Force a fresh ranking pass only when Find is clicked.
+        st.session_state.pop("search_results", None)
+        st.session_state.pop("search_results_key", None)
+        st.rerun()
 
 
 # ==================== MAIN LAYOUT ====================
@@ -546,41 +755,7 @@ with right:
                 '1　Your ingredients</div>',
                 unsafe_allow_html=True,
             )
-
-            st.text_input(
-                "Search or enter ingredients",
-                placeholder="e.g. tomatoes, pasta, garlic",
-                label_visibility="collapsed",
-                key="ingredient_query",
-                on_change=add_typed_ingredients,
-            )
-            st.button("+ Add ingredients", key="add_ingredients", on_click=add_typed_ingredients)
-            st.caption("Type an ingredient or comma-separated ingredients, then press Enter or Add.")
-
-            st.selectbox("Search ingredient suggestions",
-                         ingredient_options(str(recipes_path), recipes_path.stat().st_mtime_ns),
-                         index=None, placeholder="Search known ingredients…",
-                         key="ingredient_suggestion", on_change=add_suggested_ingredient)
-
-            if st.session_state.pantry:
-                st.markdown("**Your pantry — click to remove**")
-                pantry = st.session_state.pantry.copy()
-                for offset in range(0, len(pantry), 3):
-                    for col, ingredient in zip(st.columns(3), pantry[offset:offset + 3]):
-                        col.button(f"{ingredient} ×", key=f"remove_{ingredient}",
-                                   on_click=remove_ingredient, args=(ingredient,),
-                                   use_container_width=True)
-            else:
-                st.caption("Your pantry is empty.")
-
-            st.markdown("**Common pantry staples**")
-            staples = sorted(PANTRY_STAPLES)
-            for offset in range(0, len(staples), 3):
-                for col, staple in zip(st.columns(3), staples[offset:offset + 3]):
-                    col.button(f"{'✓' if staple in st.session_state.pantry else '+'} {staple}",
-                               key=f"staple_{staple}", on_click=toggle_staple,
-                               args=(staple,), use_container_width=True)
-            st.caption("Standard pantry staples are assumed available by the ranking backend.")
+            render_pantry_controls(str(recipes_path), recipes_mtime_ns)
 
         with st.container(key="ranking_section"):
             st.markdown(
@@ -588,56 +763,13 @@ with right:
                 '2　Choose your priority</div>',
                 unsafe_allow_html=True,
             )
-
-            col1, col2 = st.columns([1, 1], gap="small")
-
-            with col1:
-                st.button(
-                    "Ingredient-aware ranking",
-                    key="ingredient_aware",
-                    use_container_width=True,
-                    type=(
-                        "primary"
-                        if st.session_state.ranking_method
-                        == "Ingredient-aware ranking"
-                        else "secondary"
-                    ),
-                    on_click=select_ranking,
-                    args=("Ingredient-aware ranking",),
-                )
-
-            with col2:
-                st.button(
-                    "BM25",
-                    key="bm25_matching",
-                    use_container_width=True,
-                    type=(
-                        "primary"
-                        if st.session_state.ranking_method
-                        == "BM25"
-                        else "secondary"
-                    ),
-                    on_click=select_ranking,
-                    args=("BM25",),
-                )
-
-        method_label = st.session_state.ranking_method
-
-        if st.button(
-            "Find my recipes　 →",
-            key="find_recipes",
-            type="primary",
-            use_container_width=True,
-        ):
-            selected = list(st.session_state.pantry)
-            st.session_state.search = (selected, method_label)
+            render_ranking_controls()
 
 
 # ==================== RECIPE SEARCH (shared backend) ====================
 
 if "search" in st.session_state:
     selected, method_label = st.session_state.search
-    backend_method = METHOD_LABEL_TO_BACKEND.get(method_label, "ingredient_aware")
 
     st.divider()
     st.subheader("Recipes for you")
@@ -648,15 +780,23 @@ if "search" in st.session_state:
     if not selected:
         st.warning("Add some ingredients first.")
     else:
-        query: SearchQuery = {"ingredients": selected, "text": None}
-        results = search(
-            query=query,
-            method=backend_method,  # type: ignore[arg-type]
-            top_k=20,
-            recipes=recipes,
-            bm25_index=bm25_index,
+        results_key = (
+            tuple(selected),
+            method_label,
+            str(recipes_path),
+            recipes_mtime_ns,
         )
+        if (
+            st.session_state.get("search_results_key") != results_key
+            or "search_results" not in st.session_state
+        ):
+            with st.spinner("Finding recipes…"):
+                st.session_state.search_results = run_pantry_search(
+                    selected, method_label
+                )
+            st.session_state.search_results_key = results_key
 
+        results = st.session_state.search_results
         st.caption(f"{len(results)} matching recipes")
 
         if not results:
@@ -699,9 +839,9 @@ if "search" in st.session_state:
                         st.markdown(f"**Missing ingredients ({len(missing)})**")
                         if missing:
                             for ingredient in missing:
-                                st.markdown(f'<div class="missing-ingredient">• {escape(str(ingredient))}</div>', unsafe_allow_html=True)
+                                st.write(f"• {ingredient}")
                         else:
-                            st.success("You have everything!")
+                            st.write("You have everything!")
 
                     with st.expander("View cooking instructions"):
                         st.write(

@@ -28,6 +28,25 @@ def normalized_unique_ingredients(ingredients: list[str] | None) -> list[str]:
     return unique_preserve_order(normalize_ingredients(list(ingredients or [])))
 
 
+def pantry_fit_normalized(
+    pantry: set[str],
+    recipe_terms: list[str],
+) -> tuple[list[str], list[str], float]:
+    """
+    Same matched / missing / coverage rules as ``pantry_fit``, but assumes
+    inputs are already normalized unique tokens (avoids repeat normalization).
+    """
+    matched = [ing for ing in recipe_terms if ing in pantry]
+    missing = [
+        ing for ing in recipe_terms if ing not in pantry and ing not in PANTRY_STAPLES
+    ]
+    available_count = sum(
+        1 for ing in recipe_terms if ing in pantry or ing in PANTRY_STAPLES
+    )
+    coverage = (available_count / len(recipe_terms)) if recipe_terms else 0.0
+    return matched, missing, coverage
+
+
 def pantry_fit(
     pantry_ingredients: list[str],
     recipe_ingredients: list[str],
@@ -46,15 +65,7 @@ def pantry_fit(
     """
     pantry = set(normalized_unique_ingredients(pantry_ingredients))
     recipe_terms = normalized_unique_ingredients(recipe_ingredients)
-    matched = [ing for ing in recipe_terms if ing in pantry]
-    missing = [
-        ing for ing in recipe_terms if ing not in pantry and ing not in PANTRY_STAPLES
-    ]
-    available_count = sum(
-        1 for ing in recipe_terms if ing in pantry or ing in PANTRY_STAPLES
-    )
-    coverage = (available_count / len(recipe_terms)) if recipe_terms else 0.0
-    return matched, missing, coverage
+    return pantry_fit_normalized(pantry, recipe_terms)
 
 
 def has_ingredient_overlap(
