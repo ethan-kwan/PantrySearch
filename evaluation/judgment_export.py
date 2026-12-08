@@ -42,7 +42,6 @@ DEFAULT_IA_WEIGHT_CANDIDATES: tuple[tuple[float, float], ...] = (
     (1.0, 0.05),
     (1.0, 0.15),
     (1.0, 0.30),
-    (1.0, 0.50),
 )
 
 

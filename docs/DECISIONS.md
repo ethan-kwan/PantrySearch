@@ -214,7 +214,13 @@ Keep **dev** and **test** query files / exports separate. Do not invent final-ev
 - Block test ranking export until weights are finalized (`allow_test_export`).
 - Split blank sheets across four teammates with a shared overlap set; combine via majority vote.
 
-**Status:** Dev blind sheet generated (200 rows); assignments committed under `evaluation/judgments/dev/`. Test queries written but **not** exported.
+**Status:** Superseded for presentation crunch by D31 (smaller pools).
+
+### D31 — Reduced labeling load for Dec 8 (2026-12-07)
+
+**Decision:** Cut formal eval to **5 dev** / **10 test** queries; IA candidates `missing_penalty ∈ {0.05, 0.15, 0.30}` only; keep top-10; overlap **8** rows; ~**31** judgments/teammate (~15 min). Queries chosen for scenario diversity only (not by method scores). Test rankings still blocked until weights finalized on labeled dev.
+
+**Status:** Regenerated blind packages under `evaluation/judgments/dev/` (100 unique rows).
 
 ## Unresolved questions
 

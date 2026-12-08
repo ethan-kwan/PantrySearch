@@ -15,198 +15,58 @@
   },
   {
     "query_id": "test_03",
-    "ingredients": ["mushroom", "garlic", "thyme", "butter", "bread"],
-    "scenario": "Mushroom toast / side",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_04",
-    "ingredients": ["pork", "apple", "onion", "cinnamon"],
-    "scenario": "Pork with fruit",
-    "pantry_size": "small",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_05",
-    "ingredients": ["zucchini", "tomato", "basil", "mozzarella cheese", "olive oil"],
-    "scenario": "Summer vegetable bake",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_06",
     "ingredients": ["tuna", "mayonnaise", "celery", "bread", "lemon juice"],
     "scenario": "Tuna salad sandwich lunch",
     "pantry_size": "medium",
     "notes": "Held-out test. Do not use for weight tuning."
   },
   {
-    "query_id": "test_07",
+    "query_id": "test_04",
+    "ingredients": ["zucchini", "tomato", "basil", "mozzarella cheese", "olive oil"],
+    "scenario": "Summer vegetable bake",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_05",
     "ingredients": ["sweet potato", "black beans", "lime juice", "avocado", "chili powder"],
     "scenario": "Vegetarian burrito bowl",
     "pantry_size": "medium",
     "notes": "Held-out test. Do not use for weight tuning."
   },
   {
-    "query_id": "test_08",
-    "ingredients": ["lamb", "garlic", "rosemary", "potato", "olive oil"],
-    "scenario": "Roast-style lamb dinner",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_09",
+    "query_id": "test_06",
     "ingredients": ["oats", "milk", "honey", "cinnamon", "blueberry"],
     "scenario": "Breakfast oatmeal / porridge",
     "pantry_size": "medium",
     "notes": "Held-out test. Do not use for weight tuning."
   },
   {
-    "query_id": "test_10",
-    "ingredients": ["cabbage", "carrot", "soy sauce", "sesame oil", "ginger"],
-    "scenario": "Asian slaw / side salad",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_11",
-    "ingredients": ["turkey", "cranberry", "bread", "mayonnaise"],
-    "scenario": "Leftover turkey sandwich",
-    "pantry_size": "small",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_12",
-    "ingredients": ["eggplant", "tomato", "garlic", "parmesan cheese", "olive oil", "basil"],
-    "scenario": "Italian eggplant dinner",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_13",
-    "ingredients": ["cod", "potato", "parsley", "butter", "lemon juice", "milk"],
-    "scenario": "Mild fish dinner",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_14",
-    "ingredients": ["quinoa", "kale", "chickpeas", "lemon juice", "tahini"],
-    "scenario": "Grain bowl lunch",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_15",
+    "query_id": "test_07",
     "ingredients": ["sausage", "pepper", "onion", "pasta", "tomato"],
     "scenario": "Sausage pasta skillet",
     "pantry_size": "medium",
     "notes": "Held-out test. Do not use for weight tuning."
   },
   {
-    "query_id": "test_16",
-    "ingredients": ["avocado", "egg", "bread", "lime juice", "salt"],
-    "scenario": "Avocado toast breakfast",
-    "pantry_size": "small",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_17",
+    "query_id": "test_08",
     "ingredients": ["beef", "broccoli", "soy sauce", "garlic", "ginger", "rice", "sesame oil"],
     "scenario": "Beef and broccoli stir-fry",
     "pantry_size": "large",
     "notes": "Held-out test. Do not use for weight tuning."
   },
   {
-    "query_id": "test_18",
-    "ingredients": ["corn", "butter", "chili powder", "lime juice", "cotija cheese"],
-    "scenario": "Street-corn style side",
-    "pantry_size": "medium",
+    "query_id": "test_09",
+    "ingredients": ["avocado", "egg", "bread", "lime juice", "salt"],
+    "scenario": "Avocado toast breakfast",
+    "pantry_size": "small",
     "notes": "Held-out test. Do not use for weight tuning."
   },
   {
-    "query_id": "test_19",
-    "ingredients": ["pumpkin", "cinnamon", "nutmeg", "cream", "sugar"],
-    "scenario": "Autumn dessert / puree",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_20",
+    "query_id": "test_10",
     "ingredients": ["white beans", "kale", "garlic", "olive oil", "parmesan cheese", "chicken broth"],
     "scenario": "Tuscan-style bean stew",
     "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_21",
-    "ingredients": ["peanut butter", "banana", "oats", "honey"],
-    "scenario": "No-cook snack / breakfast",
-    "pantry_size": "small",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_22",
-    "ingredients": ["chicken thigh", "yogurt", "curry powder", "garlic", "onion", "rice", "cilantro"],
-    "scenario": "Curry-inspired chicken dinner",
-    "pantry_size": "large",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_23",
-    "ingredients": ["beet", "goat cheese", "walnut", "arugula", "balsamic vinegar"],
-    "scenario": "Composed salad",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_24",
-    "ingredients": ["clam", "garlic", "white wine", "parsley", "butter", "pasta"],
-    "scenario": "Seafood pasta",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_25",
-    "ingredients": ["tempeh", "soy sauce", "maple syrup", "garlic", "cabbage"],
-    "scenario": "Vegetarian protein skillet",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_26",
-    "ingredients": ["ham", "egg", "cheese", "bread", "butter"],
-    "scenario": "Breakfast sandwich / melt",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_27",
-    "ingredients": ["carrot", "ginger", "orange juice", "coconut milk", "onion"],
-    "scenario": "Carrot soup",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_28",
-    "ingredients": ["duck", "orange", "soy sauce", "honey", "garlic"],
-    "scenario": "Special-occasion poultry",
-    "pantry_size": "medium",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_29",
-    "ingredients": ["feta cheese", "watermelon", "mint", "lime juice", "olive oil"],
-    "scenario": "Summer fruit salad",
-    "pantry_size": "small",
-    "notes": "Held-out test. Do not use for weight tuning."
-  },
-  {
-    "query_id": "test_30",
-    "ingredients": ["ground turkey", "zucchini", "onion", "tomato", "italian seasoning", "garlic", "parmesan cheese"],
-    "scenario": "Turkey vegetable skillet dinner",
-    "pantry_size": "large",
     "notes": "Held-out test. Do not use for weight tuning."
   }
 ]

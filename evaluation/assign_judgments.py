@@ -36,7 +36,7 @@ def assign_shards(
     rows: list[dict[str, str]],
     *,
     judges: Sequence[str] = DEFAULT_JUDGES,
-    overlap: int = 40,
+    overlap: int = 8,
     seed: int = 376,
 ) -> dict[str, object]:
     """
@@ -93,7 +93,7 @@ def main() -> None:
         type=Path,
         default=Path("evaluation/output/assignments"),
     )
-    parser.add_argument("--overlap", type=int, default=40)
+    parser.add_argument("--overlap", type=int, default=8)
     parser.add_argument("--seed", type=int, default=376)
     parser.add_argument(
         "--judges",
