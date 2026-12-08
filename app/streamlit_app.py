@@ -12,6 +12,7 @@ from path_setup import ensure_repo_root
 ensure_repo_root()
 
 import streamlit as st
+from html import escape
 
 from common.interfaces import SearchQuery, search
 from common.io import (
@@ -231,7 +232,7 @@ st.markdown("""
 .st-key-ranking_section [data-testid="stElementContainer"],
 .st-key-ranking_section [data-testid="stButton"],
 .st-key-ingredient_aware,
-.st-key-keyword_matching {
+.st-key-bm25_matching {
     width: 100% !important;
     max-width: none !important;
     min-width: 0 !important;
@@ -342,7 +343,18 @@ st.markdown("""
     margin-bottom: 8px;
 }
 
-cursor: auto !important;
+/* Readable inputs and pantry chips */
+.stSelectbox [data-baseweb="select"] > div, .stSelectbox input, .stTextInput input, .stTextInput [data-baseweb="base-input"] {
+    background: #ffffff !important;
+    color: #193d30 !important;
+    -webkit-text-fill-color: #193d30 !important;
+    caret-color: #193d30 !important;
+}
+.stTextInput input::placeholder { color: #68766d !important; -webkit-text-fill-color: #68766d !important; opacity: 1; }
+.st-key-ingredients_section button { background: #eff4e9 !important; color: #193d30 !important; border: 1px solid #c8d1c7 !important; border-radius: 20px !important; }
+.st-key-ingredients_section button * { color: #193d30 !important; }
+.missing-ingredient { color: #b42318 !important; font-weight: 500; }
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -420,7 +432,7 @@ corpus_label = (
 
 METHOD_LABEL_TO_BACKEND = {
     "Ingredient-aware ranking": "ingredient_aware",
-    "Keyword matching": "bm25",
+    "BM25": "bm25",
 }
 
 # ==================== RANKING SELECTION ====================
@@ -445,6 +457,47 @@ def display_matched_ingredients(result, recipe) -> list[str]:
         if ing in PANTRY_STAPLES:
             labels.append(f"{ing}*")
     return labels
+
+
+@st.cache_data(show_spinner=False)
+def ingredient_options(path_str, mtime_ns):
+    vocabulary = set()
+    for recipe in _load_recipes(path_str, mtime_ns):
+        vocabulary.update(normalized_unique_ingredients(list(recipe.get("ingredients", []))))
+    return sorted(vocabulary)
+
+
+def add_suggested_ingredient():
+    ingredient = st.session_state.get("ingredient_suggestion")
+    if ingredient and ingredient not in st.session_state.pantry:
+        st.session_state.pantry.append(ingredient)
+    st.session_state.ingredient_suggestion = None
+
+
+# ==================== SESSION PANTRY ====================
+if "pantry" not in st.session_state:
+    st.session_state.pantry = []
+if st.session_state.ranking_method == "Keyword matching":
+    st.session_state.ranking_method = "BM25"
+
+
+def add_typed_ingredients():
+    raw = st.session_state.get("ingredient_query", "")
+    for ingredient in normalized_unique_ingredients([x.strip() for x in raw.split(",") if x.strip()]):
+        if ingredient not in st.session_state.pantry:
+            st.session_state.pantry.append(ingredient)
+    st.session_state.ingredient_query = ""
+
+
+def remove_ingredient(ingredient):
+    st.session_state.pantry = [x for x in st.session_state.pantry if x != ingredient]
+
+
+def toggle_staple(ingredient):
+    if ingredient in st.session_state.pantry:
+        remove_ingredient(ingredient)
+    else:
+        st.session_state.pantry.append(ingredient)
 
 
 # ==================== MAIN LAYOUT ====================
@@ -494,14 +547,40 @@ with right:
                 unsafe_allow_html=True,
             )
 
-            ingredients = st.text_input(
-                "Your ingredients",
-                placeholder="e.g. tomatoes, pasta, garlic, basil",
+            st.text_input(
+                "Search or enter ingredients",
+                placeholder="e.g. tomatoes, pasta, garlic",
                 label_visibility="collapsed",
                 key="ingredient_query",
+                on_change=add_typed_ingredients,
             )
+            st.button("+ Add ingredients", key="add_ingredients", on_click=add_typed_ingredients)
+            st.caption("Type an ingredient or comma-separated ingredients, then press Enter or Add.")
 
-            st.caption("Separate each ingredient with a comma.")
+            st.selectbox("Search ingredient suggestions",
+                         ingredient_options(str(recipes_path), recipes_path.stat().st_mtime_ns),
+                         index=None, placeholder="Search known ingredients…",
+                         key="ingredient_suggestion", on_change=add_suggested_ingredient)
+
+            if st.session_state.pantry:
+                st.markdown("**Your pantry — click to remove**")
+                pantry = st.session_state.pantry.copy()
+                for offset in range(0, len(pantry), 3):
+                    for col, ingredient in zip(st.columns(3), pantry[offset:offset + 3]):
+                        col.button(f"{ingredient} ×", key=f"remove_{ingredient}",
+                                   on_click=remove_ingredient, args=(ingredient,),
+                                   use_container_width=True)
+            else:
+                st.caption("Your pantry is empty.")
+
+            st.markdown("**Common pantry staples**")
+            staples = sorted(PANTRY_STAPLES)
+            for offset in range(0, len(staples), 3):
+                for col, staple in zip(st.columns(3), staples[offset:offset + 3]):
+                    col.button(f"{'✓' if staple in st.session_state.pantry else '+'} {staple}",
+                               key=f"staple_{staple}", on_click=toggle_staple,
+                               args=(staple,), use_container_width=True)
+            st.caption("Standard pantry staples are assumed available by the ranking backend.")
 
         with st.container(key="ranking_section"):
             st.markdown(
@@ -529,17 +608,17 @@ with right:
 
             with col2:
                 st.button(
-                    "Keyword matching",
-                    key="keyword_matching",
+                    "BM25",
+                    key="bm25_matching",
                     use_container_width=True,
                     type=(
                         "primary"
                         if st.session_state.ranking_method
-                        == "Keyword matching"
+                        == "BM25"
                         else "secondary"
                     ),
                     on_click=select_ranking,
-                    args=("Keyword matching",),
+                    args=("BM25",),
                 )
 
         method_label = st.session_state.ranking_method
@@ -550,11 +629,7 @@ with right:
             type="primary",
             use_container_width=True,
         ):
-            selected = [
-                item.strip()
-                for item in ingredients.split(",")
-                if item.strip()
-            ]
+            selected = list(st.session_state.pantry)
             st.session_state.search = (selected, method_label)
 
 
@@ -613,7 +688,7 @@ if "search" in st.session_state:
                     match_col, missing_col = st.columns(2)
 
                     with match_col:
-                        st.markdown("**✓ You have**")
+                        st.markdown(f"**✓ You have ({len(matched_display)})**")
                         if matched_display:
                             for ingredient in matched_display:
                                 st.write(f"✓ {ingredient}")
@@ -621,10 +696,10 @@ if "search" in st.session_state:
                             st.write("None")
 
                     with missing_col:
-                        st.markdown("**Missing ingredients**")
+                        st.markdown(f"**Missing ingredients ({len(missing)})**")
                         if missing:
                             for ingredient in missing:
-                                st.write(f"• {ingredient}")
+                                st.markdown(f'<div class="missing-ingredient">• {escape(str(ingredient))}</div>', unsafe_allow_html=True)
                         else:
                             st.success("You have everything!")
 
