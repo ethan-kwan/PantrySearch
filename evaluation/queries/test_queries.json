@@ -1,0 +1,72 @@
+[
+  {
+    "query_id": "test_01",
+    "ingredients": ["shrimp", "garlic", "butter", "lemon juice"],
+    "scenario": "Fast shrimp skillet",
+    "pantry_size": "small",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_02",
+    "ingredients": ["black beans", "rice", "cumin", "onion", "cilantro"],
+    "scenario": "Bean and rice bowl",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_03",
+    "ingredients": ["tuna", "mayonnaise", "celery", "bread", "lemon juice"],
+    "scenario": "Tuna salad sandwich lunch",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_04",
+    "ingredients": ["zucchini", "tomato", "basil", "mozzarella cheese", "olive oil"],
+    "scenario": "Summer vegetable bake",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_05",
+    "ingredients": ["sweet potato", "black beans", "lime juice", "avocado", "chili powder"],
+    "scenario": "Vegetarian burrito bowl",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_06",
+    "ingredients": ["oats", "milk", "honey", "cinnamon", "blueberry"],
+    "scenario": "Breakfast oatmeal / porridge",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_07",
+    "ingredients": ["sausage", "pepper", "onion", "pasta", "tomato"],
+    "scenario": "Sausage pasta skillet",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_08",
+    "ingredients": ["beef", "broccoli", "soy sauce", "garlic", "ginger", "rice", "sesame oil"],
+    "scenario": "Beef and broccoli stir-fry",
+    "pantry_size": "large",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_09",
+    "ingredients": ["avocado", "egg", "bread", "lime juice", "salt"],
+    "scenario": "Avocado toast breakfast",
+    "pantry_size": "small",
+    "notes": "Held-out test. Do not use for weight tuning."
+  },
+  {
+    "query_id": "test_10",
+    "ingredients": ["white beans", "kale", "garlic", "olive oil", "parmesan cheese", "chicken broth"],
+    "scenario": "Tuscan-style bean stew",
+    "pantry_size": "medium",
+    "notes": "Held-out test. Do not use for weight tuning."
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "judges": [
+    "ethan",
+    "andrew",
+    "momo",
+    "issy"
+  ],
+  "total_rows": 100,
+  "overlap": 8,
+  "overlap_judgment_ids": [
+    "dev:dev_02:011",
+    "dev:dev_02:015",
+    "dev:dev_03:001",
+    "dev:dev_03:008",
+    "dev:dev_03:009",
+    "dev:dev_03:019",
+    "dev:dev_04:011",
+    "dev:dev_05:012"
+  ],
+  "exclusive_counts": {
+    "ethan": 23,
+    "andrew": 23,
+    "momo": 23,
+    "issy": 23
+  },
+  "package_counts": {
+    "ethan": 31,
+    "andrew": 31,
+    "momo": 31,
+    "issy": 31
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "query_id": "dev_01",
+    "ingredients": ["egg", "spinach", "cheese"],
+    "scenario": "Quick breakfast omelette / scramble",
+    "pantry_size": "small",
+    "notes": "Dev only — weight tuning. Small breakfast pantry."
+  },
+  {
+    "query_id": "dev_02",
+    "ingredients": ["pasta", "tomato", "garlic", "olive oil"],
+    "scenario": "Weeknight vegetarian pasta",
+    "pantry_size": "small",
+    "notes": "Dev only — weight tuning. Italian weeknight."
+  },
+  {
+    "query_id": "dev_03",
+    "ingredients": ["chicken breast", "rice", "garlic", "onion", "soy sauce"],
+    "scenario": "Chicken and rice dinner",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Common protein + starch."
+  },
+  {
+    "query_id": "dev_04",
+    "ingredients": ["ground beef", "onion", "garlic", "tomato", "tortilla", "cheddar cheese"],
+    "scenario": "Taco / Tex-Mex night",
+    "pantry_size": "medium",
+    "notes": "Dev only — weight tuning. Mexican-inspired dinner."
+  },
+  {
+    "query_id": "dev_05",
+    "ingredients": ["tofu", "soy sauce", "ginger", "garlic", "broccoli", "sesame oil", "rice"],
+    "scenario": "Vegetarian Asian stir-fry",
+    "pantry_size": "large",
+    "notes": "Dev only — weight tuning. Larger Asian pantry."
+  }
+]

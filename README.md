@@ -30,6 +30,14 @@ Expected raw files (names may vary slightly by download):
 
 Processed outputs should be written to `data/processed/`.
 
+Place the unzipped CSV at **`data/raw/RAW_recipes.csv`**, then from the repo root:
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=. python -m preprocessing.prepare_recipes
+# → data/processed/recipes.jsonl (~231k recipes)
+```
+
 ## Environment Setup
 
 ```bash
@@ -46,27 +54,18 @@ source .venv/bin/activate   # macOS / Linux
 pip install -r requirements.txt
 ```
 
-### Streamlit (local ranking demo)
-
-Streamlit adds the `app/` folder to `sys.path`, not the repo root, so project
-imports (`common`, `ranking`, …) need the root on the path. The temporary
-ranking demo handles this automatically via `app/path_setup.py`.
+### Streamlit (PantryPal)
 
 From the **repository root**, with the venv activated:
 
 ```bash
-cd info376
 source .venv/bin/activate
-streamlit run app/dev_ranker_demo.py
+streamlit run app/streamlit_app.py
 ```
 
-Then open the Local URL Streamlit prints (usually http://localhost:8501).
-
-**Official frontend:** `app/streamlit_app.py` (Momo). It will hit the same
-`ModuleNotFoundError: No module named 'common'` once it imports project packages,
-unless it also calls `path_setup.ensure_repo_root()` (or you launch with
-`PYTHONPATH=. streamlit run app/streamlit_app.py`). Do not change Momo’s app
-without coordinating with her; prefer sharing `app/path_setup.py`.
+The sidebar chooses **Food.com (processed)** when `data/processed/recipes.jsonl`
+exists, or **Sample (development)** for the tiny synthetic corpus. Ethan's
+ranking demo remains at `app/dev_ranker_demo.py`.
 
 ## Folder Structure
 

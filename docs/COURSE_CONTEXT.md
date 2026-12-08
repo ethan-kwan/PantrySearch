@@ -141,7 +141,7 @@ MAP = mean AP over queries
 Precision@k = (# relevant in top k) / k
 ```
 
-These should back `evaluation/metrics.py`.
+Implemented in `evaluation/metrics.py`. PantrySearch convention (D25): for final human eval, **`R` is pooled** from the dual-system judgment sheet (unique recipes labeled relevant for that query), not only relevants a single system returned. P@k still divides by `k` when fewer than `k` results exist.
 
 ---
 
