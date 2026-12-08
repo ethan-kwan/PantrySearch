@@ -222,14 +222,25 @@ Keep **dev** and **test** query files / exports separate. Do not invent final-ev
 
 **Status:** Regenerated blind packages under `evaluation/judgments/dev/` (100 unique rows).
 
+### D32 — Finalize mp=0.15; present development-only results (2026-12-07)
+
+**Decision:** Keep ingredient-aware weights at `coverage_weight=1.0`, `missing_penalty=0.15`. Present **development-only** human evaluation (5 queries, 100 labels). Do **not** claim held-out test performance (test export/scoring deferred for time).
+
+**Penalty-tie finding:** On this development pool, IA with `missing_penalty ∈ {0.05, 0.15, 0.30}` produced **identical** Precision@5 (0.080) and MAP@10 (0.021). Coverage dominates; all three retrieve near-perfect-coverage (often trivial) recipes, so the missing penalty does not change top ranks enough to move human metrics. Retaining `0.15` is the original provisional default among tied candidates.
+
+**Dev human metrics (pooled labels):** BM25 P@5=0.640, MAP@10=0.634; IA(mp=0.15) P@5=0.080, MAP@10=0.021. Descriptive coverage favors IA (1.0 vs ~0.59) while human relevance favors BM25.
+
+**Artifacts:** `evaluation/results/dev/` (labeled CSV, metrics JSON, presentation charts). Ranking algorithms frozen (no post-eval code changes).
+
+**Status:** Documented for Dec 8 presentation / report handoff.
+
 ## Unresolved questions
 
-- Exact human-judgment protocol details (one judge vs multiple; adjudication)?
-- How many additional Food.com queries beyond the 3+3 sample templates before Dec 8?
+- Whether a BM25+IA hybrid (or min-length / multi-term overlap prior) would fix IA’s trivial high-coverage hits — ideas only; not implemented
+- Held-out test labeling/scoring after the presentation if time remains
 - Whether BM25 should index only ingredients (current) vs name+ingredients later?
-- Final `coverage_weight` / `missing_penalty` after **dev** tuning?
-- Full ~231k recipes vs sampled subset for indexing speed?
-- Ingredient alias strategy with Andrew (`chicken` vs `chicken breast`)?
+- Full ~231k recipes vs sampled subset for indexing speed in the live UI?
+- Further ingredient alias / hierarchy work (`chicken` vs `chicken breast`)?
 
 ## Rejected / deferred
 

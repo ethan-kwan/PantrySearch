@@ -13,7 +13,9 @@ PantrySearch helps users find recipes based on the ingredients they already have
 **Evaluation metrics:**
 - Precision@5 and MAP@10 (human relevance judgments; primary)
 - Average ingredient coverage and average missing ingredient count (descriptive)
-- Tune ranking weights on **dev** queries; report finals on held-out **test** queries
+- **Presentation status:** development-only human evaluation completed; held-out test deferred for time
+
+**Development results (5 queries / 100 labels; NOT test):** BM25 P@5=0.640, MAP@10=0.634; ingredient-aware (`missing_penalty=0.15`) P@5=0.080, MAP@10=0.021. Details and charts: `evaluation/results/dev/`.
 
 ## Dataset Setup
 
@@ -81,11 +83,15 @@ info376/
 │   └── sample/              # Tiny synthetic recipes + query templates (committed)
 ├── preprocessing/           # Andrew: load, clean, normalize, export JSONL
 ├── ranking/                 # Ethan: BM25 + ingredient-aware rankers
-├── evaluation/              # Ethan: metrics + experiments
-├── app/                     # Momo: Streamlit search interface
+├── evaluation/              # Metrics, judgment workflow, results/dev package
+├── app/                     # Momo: Streamlit search interface (PantryPal)
 ├── common/                  # Shared contracts, loader, normalization, search()
-└── docs/                    # PROJECT_STATUS.md, DECISIONS.md
+└── docs/                    # PROJECT_STATUS.md, DECISIONS.md, COURSE_CONTEXT.md
 ```
+
+### Evaluation results (dev)
+
+See `evaluation/results/dev/README.md` for the development-only comparison of BM25 vs ingredient-aware ranking, penalty-tie explanation, limitations, and presentation charts.
 
 ## Team Responsibilities
 

@@ -66,3 +66,10 @@ evaluation/output/
 !evaluation/judgments/**/*.csv
 !evaluation/judgments/**/*.json
 !evaluation/judgments/**/*.md
+
+# Allow committed development evaluation package
+!evaluation/results/
+!evaluation/results/**/*.csv
+!evaluation/results/**/*.json
+!evaluation/results/**/*.md
+!evaluation/results/**/*.png

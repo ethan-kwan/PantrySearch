@@ -1,0 +1,51 @@
+{
+  "completed_judges": [
+    "Ethan",
+    "Andrew",
+    "Momo"
+  ],
+  "missing_judge_package": "issy",
+  "note": "Uploaded third file matched Momo assignment IDs (not Issy). Issy package still outstanding; remaining rows are Issy-exclusive.",
+  "combined_rows": 100,
+  "labeled_rows": 77,
+  "unlabeled_rows": 23,
+  "agreement": {
+    "agreed": 4,
+    "disagreed": 4,
+    "single": 69,
+    "unlabeled": 23,
+    "ties": 0
+  },
+  "remaining_judgment_ids": [
+    "dev:dev_01:002",
+    "dev:dev_01:011",
+    "dev:dev_02:004",
+    "dev:dev_02:005",
+    "dev:dev_02:007",
+    "dev:dev_02:009",
+    "dev:dev_02:012",
+    "dev:dev_02:013",
+    "dev:dev_02:016",
+    "dev:dev_02:017",
+    "dev:dev_03:002",
+    "dev:dev_03:006",
+    "dev:dev_03:007",
+    "dev:dev_03:013",
+    "dev:dev_03:016",
+    "dev:dev_03:017",
+    "dev:dev_04:001",
+    "dev:dev_04:007",
+    "dev:dev_04:019",
+    "dev:dev_04:020",
+    "dev:dev_05:005",
+    "dev:dev_05:007",
+    "dev:dev_05:019"
+  ],
+  "remaining_by_query": {
+    "dev_01": 2,
+    "dev_02": 8,
+    "dev_03": 6,
+    "dev_04": 4,
+    "dev_05": 3
+  }
+}

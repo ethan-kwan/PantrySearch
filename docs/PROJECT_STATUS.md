@@ -1,22 +1,32 @@
 # Project status — PantrySearch
 
-Last updated: 2026-12-07 (reduced labeling load for Dec 8 presentation)
+Last updated: 2026-12-07 (finalized development-only evaluation for Dec 8)
 
 ## Summary
 
-Time-boxed human eval: **5 dev queries**, IA missing penalties `{0.05, 0.15, 0.30}`, top-10 pools, **100** blind rows, **31 rows/teammate** (~15 min). **10** held-out test queries are written but **not** exported until weights are finalized.
+PantrySearch is presentation-ready with Food.com (~231k recipes), PantryPal UI, BM25 + ingredient-aware ranking, and **development-only** human evaluation. Held-out **test** evaluation was not completed (time). Final IA weights retained: `coverage_weight=1.0`, `missing_penalty=0.15`.
 
-## Team labeling (do this first)
+## Development results (NOT test)
 
-| Person | File | Rows |
-|--------|------|------|
-| Ethan / Andrew / Momo / Issy | `evaluation/judgments/dev/assignments/judgments_dev_<name>.csv` | 31 each |
+| Method | P@5 | MAP@10 | Avg coverage | Avg missing |
+|--------|----:|-------:|-------------:|------------:|
+| BM25 | **0.640** | **0.634** | 0.585 | 3.24 |
+| Ingredient-aware (mp=0.15) | 0.080 | 0.021 | 1.000 | 0.00 |
 
-Guide: `evaluation/JUDGING_GUIDE.md` · Rubric: `evaluation/RUBRIC.md`
+Package: `evaluation/results/dev/` (metrics JSON, labeled judgments, presentation charts).
 
-## Integrity constraints
+IA penalties `{0.05, 0.15, 0.30}` **tied** on human P@5/MAP@10 (coverage-dominated trivial hits).
 
-- Blind sheets (no algorithm/weight columns)
-- Dev vs test separated; no test export yet
-- Queries chosen for pantry/scenario diversity, not method performance
-- No artificial labels; no weight tuning on test
+## What’s in the repo
+
+- Ranking + `search()` + PantryPal (Food.com / sample toggle)
+- Andrew preprocessing + expanded aliases
+- Evaluation metrics, blind export, combine/score tooling
+- 5 dev / 10 test query files (test rankings not exported)
+- Completed **dev** labels + charts for the talk
+
+## Not done
+
+- Held-out test judgment export / scoring
+- Hybrid BM25+IA ranking (ideas documented only)
+- Algorithm changes after eval (frozen for presentation)

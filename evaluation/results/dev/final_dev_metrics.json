@@ -1,0 +1,392 @@
+{
+  "split": "dev",
+  "disclaimer": "DEVELOPMENT-ONLY results. Not independent held-out test performance.",
+  "final_ia_weights": {
+    "coverage_weight": 1.0,
+    "missing_penalty": 0.15
+  },
+  "why_penalties_tied": "On this 5-query / 100-label development pool, IA with missing_penalty in {0.05, 0.15, 0.30} produced identical Precision@5 and MAP@10. The coverage term dominates: all three settings retrieve near-perfect-coverage recipes (often trivial single-ingredient / prep items), so changing the missing penalty does not reorder the top ranks enough to change human metrics.",
+  "label_summary": {
+    "rows": 100,
+    "relevant": 31,
+    "irrelevant": 69,
+    "pooled_relevant": {
+      "dev_01": 7,
+      "dev_02": 7,
+      "dev_03": 6,
+      "dev_04": 5,
+      "dev_05": 6
+    },
+    "agreement": {
+      "agreed": 4,
+      "disagreed": 4,
+      "single": 92,
+      "unlabeled": 0,
+      "ties": 0
+    }
+  },
+  "comparison": {
+    "bm25": {
+      "precision_at_5": 0.64,
+      "map_at_10": 0.6335396825396826,
+      "average_coverage": 0.5852113997113997,
+      "average_missing_ingredients": 3.2399999999999998
+    },
+    "ingredient_aware_mp0.15": {
+      "precision_at_5": 0.08,
+      "map_at_10": 0.021020408163265305,
+      "average_coverage": 1.0,
+      "average_missing_ingredients": 0.0
+    },
+    "all_ia_candidates_dev": {
+      "ia_cw1_mp0.05": {
+        "precision_at_5": 0.08,
+        "map_at_10": 0.021020408163265305
+      },
+      "ia_cw1_mp0.15": {
+        "precision_at_5": 0.08,
+        "map_at_10": 0.021020408163265305
+      },
+      "ia_cw1_mp0.3": {
+        "precision_at_5": 0.08,
+        "map_at_10": 0.021020408163265305
+      }
+    }
+  },
+  "ranking_examples_top1": [
+    {
+      "query_id": "dev_01",
+      "scenario": "Quick breakfast omelette / scramble",
+      "bm25_top1": {
+        "recipe_id": "21544",
+        "name": "passover cheese puff",
+        "score": 12.8625,
+        "coverage": 0.5,
+        "missing": 3
+      },
+      "ingredient_aware_mp0.15_top1": {
+        "recipe_id": "109196",
+        "name": "galuska for stew dumplings",
+        "score": 1.0,
+        "coverage": 1.0,
+        "missing": 0
+      },
+      "bm25_top3": [
+        {
+          "recipe_id": "21544",
+          "name": "passover cheese puff",
+          "score": 12.8625,
+          "coverage": 0.5,
+          "missing": 3
+        },
+        {
+          "recipe_id": "356273",
+          "name": "spinach cheese balls using canned spinach",
+          "score": 12.8625,
+          "coverage": 0.5,
+          "missing": 3
+        },
+        {
+          "recipe_id": "503217",
+          "name": "spinach pancakes finnish",
+          "score": 12.8625,
+          "coverage": 0.6667,
+          "missing": 2
+        }
+      ],
+      "ingredient_aware_mp0.15_top3": [
+        {
+          "recipe_id": "109196",
+          "name": "galuska for stew dumplings",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "11846",
+          "name": "homemade pasta",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "12402",
+          "name": "ann s shortbread",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        }
+      ]
+    },
+    {
+      "query_id": "dev_02",
+      "scenario": "Weeknight vegetarian pasta",
+      "bm25_top1": {
+        "recipe_id": "319958",
+        "name": "pasta wtih no cook tomato mozzarella sauce",
+        "score": 12.6046,
+        "coverage": 0.5714,
+        "missing": 3
+      },
+      "ingredient_aware_mp0.15_top1": {
+        "recipe_id": "10000",
+        "name": "tomato paste",
+        "score": 1.0,
+        "coverage": 1.0,
+        "missing": 0
+      },
+      "bm25_top3": [
+        {
+          "recipe_id": "319958",
+          "name": "pasta wtih no cook tomato mozzarella sauce",
+          "score": 12.6046,
+          "coverage": 0.5714,
+          "missing": 3
+        },
+        {
+          "recipe_id": "25328",
+          "name": "pasta with zucchini sauce",
+          "score": 11.9467,
+          "coverage": 0.5,
+          "missing": 4
+        },
+        {
+          "recipe_id": "351487",
+          "name": "pasta with roasted red pepper and tomato cream sauce",
+          "score": 11.9467,
+          "coverage": 0.5,
+          "missing": 4
+        }
+      ],
+      "ingredient_aware_mp0.15_top3": [
+        {
+          "recipe_id": "10000",
+          "name": "tomato paste",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "104441",
+          "name": "julia child method of preparing garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "114917",
+          "name": "julia child s easy peel garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        }
+      ]
+    },
+    {
+      "query_id": "dev_03",
+      "scenario": "Chicken and rice dinner",
+      "bm25_top1": {
+        "recipe_id": "168508",
+        "name": "chicken fried rice",
+        "score": 13.1841,
+        "coverage": 0.75,
+        "missing": 2
+      },
+      "ingredient_aware_mp0.15_top1": {
+        "recipe_id": "104441",
+        "name": "julia child method of preparing garlic",
+        "score": 1.0,
+        "coverage": 1.0,
+        "missing": 0
+      },
+      "bm25_top3": [
+        {
+          "recipe_id": "168508",
+          "name": "chicken fried rice",
+          "score": 13.1841,
+          "coverage": 0.75,
+          "missing": 2
+        },
+        {
+          "recipe_id": "350756",
+          "name": "crock pot balsamic chicken good for weight watchers",
+          "score": 13.1841,
+          "coverage": 0.375,
+          "missing": 5
+        },
+        {
+          "recipe_id": "341638",
+          "name": "garlic glazed chicken",
+          "score": 13.0768,
+          "coverage": 0.5,
+          "missing": 5
+        }
+      ],
+      "ingredient_aware_mp0.15_top3": [
+        {
+          "recipe_id": "104441",
+          "name": "julia child method of preparing garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "114917",
+          "name": "julia child s easy peel garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "145824",
+          "name": "egyptian rice for fish",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        }
+      ]
+    },
+    {
+      "query_id": "dev_04",
+      "scenario": "Taco / Tex-Mex night",
+      "bm25_top1": {
+        "recipe_id": "109503",
+        "name": "tortilla casserole oamc",
+        "score": 15.1884,
+        "coverage": 0.625,
+        "missing": 3
+      },
+      "ingredient_aware_mp0.15_top1": {
+        "recipe_id": "10000",
+        "name": "tomato paste",
+        "score": 1.0,
+        "coverage": 1.0,
+        "missing": 0
+      },
+      "bm25_top3": [
+        {
+          "recipe_id": "109503",
+          "name": "tortilla casserole oamc",
+          "score": 15.1884,
+          "coverage": 0.625,
+          "missing": 3
+        },
+        {
+          "recipe_id": "137968",
+          "name": "green chili casserole",
+          "score": 15.1884,
+          "coverage": 0.5,
+          "missing": 4
+        },
+        {
+          "recipe_id": "290641",
+          "name": "cornflake enchiladas",
+          "score": 14.435,
+          "coverage": 0.5556,
+          "missing": 4
+        }
+      ],
+      "ingredient_aware_mp0.15_top3": [
+        {
+          "recipe_id": "10000",
+          "name": "tomato paste",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "104441",
+          "name": "julia child method of preparing garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "114917",
+          "name": "julia child s easy peel garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        }
+      ]
+    },
+    {
+      "query_id": "dev_05",
+      "scenario": "Vegetarian Asian stir-fry",
+      "bm25_top1": {
+        "recipe_id": "416013",
+        "name": "ginger noodles with tofu",
+        "score": 21.7966,
+        "coverage": 0.8,
+        "missing": 2
+      },
+      "ingredient_aware_mp0.15_top1": {
+        "recipe_id": "102933",
+        "name": "crystallized ginger ginger syrup ginger sugar",
+        "score": 1.0,
+        "coverage": 1.0,
+        "missing": 0
+      },
+      "bm25_top3": [
+        {
+          "recipe_id": "416013",
+          "name": "ginger noodles with tofu",
+          "score": 21.7966,
+          "coverage": 0.8,
+          "missing": 2
+        },
+        {
+          "recipe_id": "142351",
+          "name": "tofu with lychee and black mushrooms tao hoo neung lychee",
+          "score": 19.7804,
+          "coverage": 0.5714,
+          "missing": 3
+        },
+        {
+          "recipe_id": "300266",
+          "name": "basic marinated and baked tofu",
+          "score": 19.2067,
+          "coverage": 0.75,
+          "missing": 1
+        }
+      ],
+      "ingredient_aware_mp0.15_top3": [
+        {
+          "recipe_id": "102933",
+          "name": "crystallized ginger ginger syrup ginger sugar",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "104441",
+          "name": "julia child method of preparing garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        },
+        {
+          "recipe_id": "114917",
+          "name": "julia child s easy peel garlic",
+          "score": 1.0,
+          "coverage": 1.0,
+          "missing": 0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Development-only evaluation (5 queries, 100 pooled labels); no held-out test export/scoring due to time.",
+    "Exact whole-ingredient matching (chicken \u2260 chicken breast) limits recall and pantry fit.",
+    "Ingredient-aware score rewards coverage and can rank trivial high-coverage recipes above meal-like dishes.",
+    "Human relevance \u2260 pantry coverage; descriptive coverage/missing metrics are secondary.",
+    "Issy\u2019s exclusive rows were labeled by Ethan to complete the pool after Momo/Andrew/Ethan submissions."
+  ],
+  "hybrid_improvement_ideas": [
+    "Blend signals: final = \u03b1\u00b7normalize(BM25) + (1-\u03b1)\u00b7IA_score (tune \u03b1 on dev only).",
+    "Add a minimum non-staple ingredient count / length prior so single-ingredient prep pages rank lower.",
+    "Require overlap with \u2265k distinct query pantry terms before IA ranking.",
+    "Down-weight recipes whose matched set is only staples or a single shared aromatic (e.g. garlic).",
+    "Optional post-filter: exclude results with coverage=1 but missing meal tags / very short ingredient lists."
+  ]
+}
