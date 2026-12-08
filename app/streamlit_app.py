@@ -1,10 +1,3 @@
-"""
-PantryPal Streamlit UI (Momo) wired to the shared PantrySearch ranking backend.
-
-Preserves the PantryPal layout/styling. Ranking and pantry-fit come from
-``common.interfaces.search`` / ``common.pantry_fit``.
-"""
-
 from __future__ import annotations
 
 from collections import Counter
@@ -46,7 +39,7 @@ st.markdown("""
 
 .block-container {
     max-width: 1400px;
-    padding: 3rem 2rem;
+
 }
 
 [data-testid="stHeader"] {
@@ -308,20 +301,20 @@ st.markdown("""
 .st-key-find_recipes button {
     width: 100% !important;
     min-height: 48px !important;
-    background: #194b38 !important;
-    color: white !important;
+    background: #1D4B39 !important;
+    color: #FFFFFF !important;
     border: none !important;
     border-radius: 10px !important;
 }
 
 .st-key-find_recipes button * {
-    color: white !important;
+    color: #FFFFFF !important;
     font-size: 16px !important;
     font-weight: 600 !important;
 }
 
 .st-key-find_recipes button:hover {
-    background: #32664f !important;
+    background: #1D4B39 !important;
 }
 
 /* Recipe results */
@@ -403,6 +396,54 @@ st.markdown("""
     font-weight: 500 !important;
 }
 
+/* Override broad result text rules for the search button in every state. */
+[data-testid="stVerticalBlockBorderWrapper"] .st-key-find_recipes button,
+[data-testid="stVerticalBlockBorderWrapper"] .st-key-find_recipes button * {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] .st-key-find_recipes button {
+    background: #b4cb81 !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] .st-key-find_recipes button:hover {
+    background: #a5bd79 !important;
+}
+.st-key-find_recipes button:focus-visible {
+    outline: 3px solid #527661 !important;
+    outline-offset: 3px;
+}
+.st-key-pantry_chips button {
+    background: #e8ede4 !important;
+    border-radius: 999px !important;
+    min-height: 36px !important;
+}
+.st-key-pantry_chips button:hover {
+    background: #d6e5cf !important;
+}
+.st-key-staple_chips button[kind="primary"],
+.st-key-staple_chips button[data-testid="stBaseButton-primary"] {
+    background: #dcebd5 !important;
+    border: 1px solid #527661 !important;
+}
+.st-key-staple_chips button[kind="secondary"],
+.st-key-staple_chips button[data-testid="stBaseButton-secondary"] {
+    background: #fffefa !important;
+    border: 1px solid #d8dcd2 !important;
+}
+
+.st-key-ranking_section .st-key-find_recipes button,
+.st-key-ranking_section .st-key-find_recipes button:hover {
+    background: #1D4B39 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.st-key-ranking_section .st-key-find_recipes button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -568,7 +609,7 @@ def popular_ingredient_options(path_str, mtime_ns, limit: int = QUICK_ADD_LIMIT)
 
 # ==================== SESSION PANTRY ====================
 if "pantry" not in st.session_state:
-    st.session_state.pantry = []
+    st.session_state.pantry = sorted(PANTRY_STAPLES)
 if st.session_state.ranking_method == "Keyword matching":
     st.session_state.ranking_method = "BM25"
 
@@ -584,6 +625,26 @@ def add_typed_ingredients(raw: str) -> None:
     ):
         if ingredient not in st.session_state.pantry:
             st.session_state.pantry.append(ingredient)
+
+
+def add_quick_pick() -> None:
+    ingredient = st.session_state.get("quick_add_pill")
+    if ingredient and ingredient not in st.session_state.pantry:
+        st.session_state.pantry.append(ingredient)
+    st.session_state.quick_add_pill = None
+
+
+def remove_pantry_item(ingredient: str) -> None:
+    st.session_state.pantry = [
+        item for item in st.session_state.pantry if item != ingredient
+    ]
+
+
+def toggle_staple(ingredient: str) -> None:
+    if ingredient in st.session_state.pantry:
+        remove_pantry_item(ingredient)
+    else:
+        st.session_state.pantry.append(ingredient)
 
 
 @st.fragment
@@ -611,54 +672,52 @@ def render_pantry_controls(path_str: str, mtime_ns: int) -> None:
     )
 
     st.markdown("**Quick add (popular ingredients)**")
-    quick_pick = st.pills(
+    st.pills(
         "Quick add",
         quick_adds,
         selection_mode="single",
         key="quick_add_pill",
         label_visibility="collapsed",
+        on_change=add_quick_pick,
     )
-    if quick_pick and quick_pick not in st.session_state.pantry:
-        st.session_state.pantry.append(quick_pick)
 
     st.markdown("**Common pantry staples**")
-    selected_staples = st.pills(
-        "Staples",
-        staples,
-        selection_mode="multi",
-        default=[s for s in staples if s in st.session_state.pantry],
-        key="staple_pills",
-        label_visibility="collapsed",
-    )
-    selected_set = set(selected_staples or [])
-    non_staples = [
-        item for item in st.session_state.pantry if item not in PANTRY_STAPLES
-    ]
-    st.session_state.pantry = non_staples + [s for s in staples if s in selected_set]
+    with st.container(key="staple_chips"):
+        for start in range(0, len(staples), 3):
+            columns = st.columns(3, gap="small")
+            for column, ingredient in zip(columns, staples[start:start + 3]):
+                with column:
+                    selected = ingredient in st.session_state.pantry
+                    st.button(
+                        f"{ingredient}  ×" if selected else f"+ {ingredient}",
+                        key=f"staple_chip_{ingredient}",
+                        type="primary" if selected else "secondary",
+                        help=f"{'Remove' if selected else 'Add'} {ingredient}",
+                        on_click=toggle_staple,
+                        args=(ingredient,),
+                        use_container_width=True,
+                    )
+    st.caption("Click × to remove a staple, or + to add it back.")
 
-    st.caption(
-        "Staples are assumed available by the ranking backend when checking coverage."
-    )
-
-    if st.session_state.pantry:
+    items = [item for item in st.session_state.pantry if item not in PANTRY_STAPLES]
+    if items:
         st.markdown("**Your pantry**")
-        st.write(", ".join(st.session_state.pantry))
-        to_remove = st.multiselect(
-            "Remove from pantry",
-            options=list(st.session_state.pantry),
-            default=[],
-            key="pantry_remove_list",
-        )
-        if st.button("Remove selected", key="remove_selected_pantry"):
-            if to_remove:
-                st.session_state.pantry = [
-                    item
-                    for item in st.session_state.pantry
-                    if item not in set(to_remove)
-                ]
-                st.rerun(scope="fragment")
+        st.caption("Click × on an ingredient to remove it.")
+        with st.container(key="pantry_chips"):
+            for start in range(0, len(items), 3):
+                columns = st.columns(3, gap="small")
+                for column, ingredient in zip(columns, items[start:start + 3]):
+                    with column:
+                        st.button(
+                            f"{ingredient}  ×",
+                            key=f"pantry_chip_{ingredient}",
+                            help=f"Remove {ingredient} from pantry",
+                            on_click=remove_pantry_item,
+                            args=(ingredient,),
+                            use_container_width=True,
+                        )
     else:
-        st.caption("Your pantry is empty.")
+        st.caption("No additional ingredients yet.")
 
 
 @st.fragment
