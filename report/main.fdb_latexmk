@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796960886.03831 "main.tex" "main.pdf" "main" 1796960886.36061 0
+["pdflatex"] 1796961446.07108 "main.tex" "main.pdf" "main" 1796961446.39545 0
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm" 1136768653 1328 c834bbb027764024c09d3d2bf908b5f0 ""
@@ -21,6 +21,7 @@
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb" 1248133631 34811 78b52f49e893bcba91bd7581cdc144c0 ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb" 1248133631 32080 340ef9bf63678554ee606688e7b5339d ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1248133631 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
+  "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb" 1248133631 35469 70d41d2b9ea31d5d813066df7c99281c ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1248133631 35752 024fb6c41858982481f6968b5fc26508 ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb" 1248133631 32722 d7379af29a190c3f453aba36302ff5a9 ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb" 1248133631 32362 179c33bbf43f19adbb3825bb4e36e57a ""
@@ -79,9 +80,9 @@
   "figures/landing.png" 1796960311.08492 368028 eeef619c215ad23a10a0c9ead821ab23 ""
   "figures/pantry.png" 1796960311.09958 266517 6b766a3344ad5bbb5f69e1ad8fb03877 ""
   "figures/results.png" 1796960311.11148 123458 a207fb09f6262cb11bd3a3b4976b7510 ""
-  "main.aux" 1796960886.3254 2187 7195d76e5309427c16299c7098fca9bb "pdflatex"
-  "main.out" 1796960886.32608 512 ec2adaa121e21535f980915d79e465c9 "pdflatex"
-  "main.tex" 1796960885.55155 8446 84fc86ee88a28c35e6d93e32f0885028 ""
+  "main.aux" 1796961446.36102 2531 ae3f0b1880f2279e450a7188f9ae0e07 "pdflatex"
+  "main.out" 1796961446.36145 910 4731f85d7820838cd33d694eacd6ede7 "pdflatex"
+  "main.tex" 1796961446.32197 11494 ae0809db4a56b688b9ba3e9962a4d933 ""
   (generated)
   "main.aux"
   "main.fls"
