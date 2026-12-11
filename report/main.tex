@@ -147,7 +147,9 @@ In \textbf{Step 1}, users type comma-separated ingredients or click quick-add pi
 
 Our evaluation is development-only. It has 5 queries and 100 labels, most rows have a single annotator, and only 8 rows overlap between judges. One judge's share was labeled by another teammate, so those labels are not independent. Exact matching misses hierarchy (``chicken'' $\ne$ ``chicken breast''). Food.com titles and steps are noisy. The ingredient-aware objective does not match human usefulness. Proposed (not implemented) fixes include a hybrid score $\alpha \cdot \text{norm}(\text{BM25}) + (1-\alpha) \cdot \text{IA}$, a minimum number of non-staple ingredients per recipe, requiring at least $k$ distinct pantry matches, hierarchical ingredient matching, and finishing the held-out test evaluation.
 
+\section{Contributions}
 
+\textbf{Andrew Rizo:} Food.com preprocessing and normalization aliases. \textbf{Ethan Kwan:} BM25 and ingredient-aware ranking, \texttt{search()}, evaluation tooling, and indexing. \textbf{Momoko Shindo:} the PantryPal Streamlit UI. \textbf{Issy Chen:} the LaTeX report and presentation. \textbf{Everyone:} relevance judgments and testing.
 
 \begin{thebibliography}{9}
 \bibitem{lien2020} Y.-C. Lien, H. Zamani, and W. B. Croft. Recipe retrieval with visual query of ingredients. \emph{SIGIR}, 2020.

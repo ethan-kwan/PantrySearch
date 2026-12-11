@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796961446.07108 "main.tex" "main.pdf" "main" 1796961446.39545 0
+["pdflatex"] 1796972965.85871 "main.tex" "main.pdf" "main" 1796972966.17528 0
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
   "/Users/issychen/Library/TinyTeX/texmf-dist/fonts/tfm/public/cm/cmbx10.tfm" 1136768653 1328 c834bbb027764024c09d3d2bf908b5f0 ""
@@ -80,9 +80,9 @@
   "figures/landing.png" 1796960311.08492 368028 eeef619c215ad23a10a0c9ead821ab23 ""
   "figures/pantry.png" 1796960311.09958 266517 6b766a3344ad5bbb5f69e1ad8fb03877 ""
   "figures/results.png" 1796960311.11148 123458 a207fb09f6262cb11bd3a3b4976b7510 ""
-  "main.aux" 1796961446.36102 2531 ae3f0b1880f2279e450a7188f9ae0e07 "pdflatex"
-  "main.out" 1796961446.36145 910 4731f85d7820838cd33d694eacd6ede7 "pdflatex"
-  "main.tex" 1796961446.32197 11494 ae0809db4a56b688b9ba3e9962a4d933 ""
+  "main.aux" 1796972966.14074 2641 ca97729db6f9f21d9dab84890bf32245 "pdflatex"
+  "main.out" 1796972966.14117 1018 0d3d43357678e1cacd23310c7924f670 "pdflatex"
+  "main.tex" 1796972965.3362 11858 d6ff0d27432a2b94b4dc785f7f10c439 ""
   (generated)
   "main.aux"
   "main.fls"
