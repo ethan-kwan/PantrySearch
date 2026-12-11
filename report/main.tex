@@ -1,14 +1,116 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
 
-\title{info 376 final project}
-\author{Issy Chen}
+\title{PantrySearch: Ingredient-Aware Recipe Search\\[4pt]\large INFO 376 Final Report, Team 10}
+\author{Ethan Kwan \and Momoko Shindo \and Andrew Rizo \and Issy Chen}
 \date{December 2026}
 
 \begin{document}
 
 \maketitle
 
-\section{Introduction}
+\begin{abstract}
+Most recipe search tools treat ingredients as keywords, so a search for ``rice, ginger, broccoli'' returns recipes that also need many things the user doesn't have. PantrySearch is a recipe search engine where the query is the user's pantry. Built on the Food.com dataset (231,635 recipes), it compares a BM25 baseline against our ingredient-aware ranking, which rewards recipes the user can mostly make and penalizes missing ingredients. Both are served through PantryPal, a Streamlit web app. In a development-only human evaluation (5 queries, 100 labels), BM25 scored higher (P@5 0.640 vs.\ 0.080). Our method always reached 100\% ingredient coverage, but it often returned trivial results like ``tomato paste''.
+\end{abstract}
+
+\section{Introduction and Related Work}
+
+Deciding what to cook usually starts with what is in the kitchen. A system that starts from the user's pantry can save time and money and reduce food waste. Our research question was: \emph{does ingredient-aware ranking improve recipe search over BM25 when users search with the ingredients they have?}
+
+Earlier work has approached recipe search differently. Teng et al.~\cite{teng2012} built ingredient complement and substitute networks to predict recipe ratings, but they focused on preferences, not on what users can make. Lien et al.~\cite{lien2020} used photos of ingredients as queries, which depends on image recognition. RecipeRAG~\cite{loesch} combines a Food.com knowledge graph with an LLM to generate personalized recipes, but it does not compare keyword matching with ingredient-aware ranking. We target three gaps: keyword search treats every ingredient the same, it does not penalize missing ingredients, and ingredient names vary (``scallions'' vs.\ ``green onions'').
+
+\section{Data Preprocessing}
+
+We use \texttt{RAW\_recipes.csv} from the Food.com Recipes and Interactions dataset on Kaggle. Each row has an id, name, ingredient list, steps, cooking time, and tags. \texttt{preprocessing/prepare\_recipes.py} cleans the data in four steps:
+\begin{enumerate}
+  \item It parses the list-like text fields (ingredients, steps, tags) into real lists.
+  \item It normalizes each ingredient and removes duplicates within a recipe.
+  \item It joins the steps into one instructions string.
+  \item It drops rows with missing fields or duplicate ids.
+\end{enumerate}
+The output is \texttt{recipes.jsonl}, which has 231,635 recipes.
+
+\paragraph{Normalization.} The recipes, the user's pantry, and both rankers share one normalizer. It lowercases the text, strips punctuation, and maps 112 aliases to one name, for example ``scallions'' $\rightarrow$ ``green onion'' and ``garlic cloves'' $\rightarrow$ ``garlic''. Multi-word ingredients stay as one token, so ``chicken'' does not match ``chicken breast''.
+
+\paragraph{Pantry staples.} We assume users already have salt, pepper, black pepper, water, oil, olive oil, vegetable oil, sugar, butter, flour, garlic powder, and onion powder. Staples count as available and are never listed as missing.
+
+\section{Algorithm}
+
+Both methods go through one shared \texttt{search()} function and return results in the same format: score, matched ingredients, missing ingredients, and coverage. For a pantry $P$ and recipe ingredients $R$:
+\[
+\text{coverage} = \frac{|\{r \in R : r \in P \text{ or } r \text{ is a staple}\}|}{|R|}, \qquad
+\text{missing} = \{r \in R : r \notin P,\ r \text{ not a staple}\}.
+\]
+
+\paragraph{BM25 baseline.} Each recipe is a document made of its ingredient tokens, and each pantry ingredient is a query term. We use \texttt{BM25Okapi} ($k_1 = 1.5$, $b = 0.75$). Rare ingredients get more weight through IDF, and longer recipes get slightly less credit per match. BM25 does not penalize missing ingredients.
+
+\paragraph{Ingredient-aware ranking.} Our score rewards what the user can make and subtracts a penalty for each ingredient they would need to buy:
+\[
+\text{score} = 1.0 \cdot \text{coverage} - 0.15 \cdot |\text{missing}|.
+\]
+For example, with the pantry ``chicken breast, rice, garlic'', the Garlic Chicken Rice Bowl in our sample corpus has 6 of its 7 ingredients covered (counting staples) and is missing only onion. Its score is $6/7 - 0.15 = 0.707$ (Figure~\ref{fig:results}). We also tested penalties of 0.05 and 0.30. All three gave the same results, because coverage dominates the score.
+
+\paragraph{Efficiency.} An inverted index maps each ingredient to the recipes that contain it. Only recipes that share at least one ingredient with the pantry get scored. This does not change any scores, and a search over all 231k recipes takes about 0.2--0.4 seconds.
+
+\paragraph{Evaluation.} We wrote 5 development pantry queries and pooled the top 10 results from each method, shuffled so judges could not tell which method found which recipe. The four of us labeled all 100 recipes as relevant or not relevant.
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Method & P@5 & MAP@10 & Avg.\ coverage & Avg.\ missing \\
+\midrule
+BM25 & \textbf{0.640} & \textbf{0.634} & 0.585 & 3.24 \\
+Ingredient-aware & 0.080 & 0.021 & \textbf{1.000} & \textbf{0.00} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Our method always reached full coverage, but judges preferred BM25. Very short ``recipes'' are easy to cover fully. For the pantry ``pasta, tomato, garlic, olive oil'', BM25's top result was a tomato mozzarella pasta, while ours was ``tomato paste''. A hybrid of BM25 and our score, or a minimum recipe size, could fix this. We did not run a held-out test set, so these are development results only.
+
+\section{Front End}
+
+PantryPal is a Streamlit app (\texttt{app/streamlit\_app.py}) that calls the same \texttt{search()} function as our evaluation. Figures~\ref{fig:landing}--\ref{fig:results} show the site, running here on our 8-recipe sample corpus.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.62\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/landing.png}
+    \caption{PantryPal landing page with the ingredient box and quick-add list.}
+    \label{fig:landing}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.33\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/pantry.png}
+    \caption{Staples, the user's pantry, and the ranking toggle.}
+    \label{fig:pantry}
+  \end{minipage}
+\end{figure}
+
+\textbf{Step 1: Your ingredients.} Users type ingredients separated by commas or click quick-add pills for popular ones (Figure~\ref{fig:landing}). Typed text goes through the same normalizer as the rankers. The pantry staples start out selected and can be removed with $\times$ (Figure~\ref{fig:pantry}).
+
+\textbf{Step 2: Choose your priority.} The user picks \emph{Ingredient-aware ranking} or \emph{BM25} and clicks \emph{Find my recipes}.
+
+\textbf{Results.} Each recipe card shows the name, cooking time, score, and tags. It also has a progress bar for the ingredient match percentage, side-by-side ``You have'' and ``Missing ingredients'' lists, and an expandable section with the instructions (Figure~\ref{fig:results}). Users can switch methods with the same pantry to compare rankings.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/results.png}
+  \caption{Top ingredient-aware result for the pantry ``chicken breast, rice, garlic''.}
+  \label{fig:results}
+\end{figure}
+
+To keep the app fast on 231k recipes, the indexes are built once and cached by Streamlit. The controls are wrapped in \texttt{st.fragment}, so clicking a chip doesn't rerun the whole page.
+
+\begin{thebibliography}{9}
+\bibitem{lien2020} Y.-C. Lien, H. Zamani, and W. B. Croft. Recipe retrieval with visual query of ingredients. \emph{SIGIR}, 2020.
+\bibitem{loesch} J. Loesch, E. Durmu\c{s}, and R. Celebi. RecipeRAG: A knowledge graph-driven approach to personalized recipe retrieval and generation. \emph{CEUR Workshop Proceedings}, Vol.~4079.
+\bibitem{teng2012} C. Teng, Y.-R. Lin, and L. A. Adamic. Recipe recommendation using ingredient networks. \emph{ACM Web Science}, 2012.
+\end{thebibliography}
 
 \end{document}
